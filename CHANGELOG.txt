@@ -1,0 +1,758 @@
+Crafting Workshop 0.9.28
+Changes from 0.9.27
+
+• Show suggested character levels for outdoor zones in Gathering,
+  reagent sources and the tracker. Keep creature levels and profession
+  skill requirements separate from the zone range.
+
+Crafting Workshop 0.9.27
+Changes from 0.9.26
+
+• Remove 17 placeholder or unverified recipes from the planning catalog.
+  Keep old quantities for these recipes outside the active plan.
+• Show the character's Faction Banner. Correct the Guardian Cloak pattern,
+  the Alchemist's Stone vendor and several other learning hints.
+• In Workshop's profession list, show spells outside the catalog only
+  when learned in the matching profession. This includes quest crafts
+  such as Blessed Moonwell Water. ForeverRecipes controls its own list.
+• Protect auction prices when a search or page from an earlier window
+  arrives after reopening. Keep valid pages from interrupted scans.
+
+In-game checks
+
+1. With ForeverRecipes off, open Alchemy and check All and Unlearned.
+   Known quest crafts should still open in WoW. Check that switching
+   professions does not carry recipes over from the previous window.
+2. Close the auction window during a search and reopen it. An outstanding
+   first page may briefly show Busy. Run Workshop Scan and check that
+   prices change as pages arrive and survive an early close.
+
+Crafting Workshop 0.9.26
+Changes from 0.9.25
+
+• Update prices and crafting estimates as Workshop Scan receives each
+  valid page. Keep those updates if the scan stops early. Only completed
+  scans replace the whole market or share prices with ForeverRecipes.
+• Keep other auction searches out of Workshop scans. Check saved supply
+  records and reuse unrelated Auctionator quotes between pages.
+• Show the quantities from each recipe when two recipes make the same
+  ingredient. Use the profession window for variable-output crafts.
+• Avoid tracking a stale profession selection. Include matching unlearned
+  enchants in equipment filters and restore the arrow on reused TomTom pins.
+
+In-game checks
+
+1. Open Crafting Plan during Workshop Scan. Check that prices and profit
+   change as pages arrive. Close the auction window early and verify
+   Partial scan survives a reload. Finish a scan to clear that label.
+2. Switch professions with a recipe selected. Check that Track in plan
+   always refers to the visible recipe. Repeat with ForeverRecipes enabled.
+
+Crafting Workshop 0.9.25
+Changes from 0.9.24
+
+• Without ForeverRecipes, select learned recipes such as Stonescale Oil
+  through WoW's own recipe rows, including rows outside the visible list.
+• Show recipe details immediately when the game cannot open a recipe.
+  Blizzard list switches to the original list for this visit.
+• Use the profession artwork, output portrait, quantity and two-column
+  reagent layout for unlearned recipes and learned previews.
+• Check the current recipe before handing off a click or tracking a craft.
+
+In-game checks
+
+1. With ForeverRecipes disabled, click Stonescale Oil, a locked recipe
+   and Mana Well. Check the highlighted name, output and ingredients
+   after each click. Repeat after scrolling and searching.
+2. Shift-click a reagent in a preview with chat open. Check its link.
+   Confirm that only the matching learned form allows crafting.
+
+Crafting Workshop 0.9.24
+Changes from 0.9.23
+
+• Keep learned selections such as Mana Well on WoW's crafting form.
+  Only unlearned recipes use the Workshop preview. Protect the Create
+  controls and Track in plan while switching recipes and professions.
+• Refresh the Makeable list when inventory changes.
+• Shift-click a Workshop item icon to insert its link into open chat.
+  With chat closed, the shortcut still fills the Auction House search.
+• Remove TradeSkillMaster price lookups, labels and the duplicate price
+  cache. Workshop Scan and the optional Auctionator fallback remain.
+
+In-game checks
+
+1. With ForeverRecipes disabled, select Mana Well, then an unlearned
+   recipe, then Mana Well again. Check the title, reagents and Create.
+   Switch between Learned, All and Unlearned. Repeat after a search.
+2. With the Auction House and a chat draft open, Shift-click a reagent.
+   Confirm one item link appears in the draft. Close chat and repeat to
+   check that the Auction House search receives the name.
+
+Crafting Workshop 0.9.23
+Changes from 0.9.22
+
+• Keep ForeverRecipes 2.12.5 in charge of its profession list. For accounts
+  with no saved preference, default its Categories right column to AH price.
+• Without ForeverRecipes, show learned and unlearned recipes by category,
+  estimated skill-up chances below 300 and AH prices per finished item.
+  Use Filter > Recipes or type /cwork rows off to use Blizzard's list.
+• Show 170 direct enchants for reference. Keep sale and profit totals in
+  Workshop based on every item a craft or batch produces.
+• Refresh the profession list and tracker together when a scan expires.
+  Avoid duplicate plan updates on combat exit and skill changes. Ignore
+  invalid saved merchant offers during price comparisons.
+
+In-game checks
+
+1. With ForeverRecipes enabled, check the Categories column. Confirm a
+   manual selection survives a reload and there is just one list.
+2. Without it, filter to Unlearned and track a recipe. Switch to Learned,
+   select a recipe and verify that the correct crafting form opens.
+3. Compare Fire Oil's unit ask with the sale total for two in Workshop.
+
+Crafting Workshop 0.9.22
+Changes from 0.9.21
+
+• Update the floating tracker when auction prices expire, even while
+  the main Workshop window is closed.
+• Reuse price lookups on quick reopens. Check the age of the catalog
+  once per list refresh instead of once for every recipe.
+• Ignore malformed saved quantities, unusable price records and future
+  scan dates. Unreadable bag counts cannot confirm a finished craft.
+• Add a screenshot tour and source links to the guide.
+
+In-game checks
+
+1. Run Workshop Scan. Hover over a reagent stack and check the price.
+2. Open each profession and try Known & profitable. Add a recipe to
+   Crafting Plan and enable the tracker. Close and reopen Workshop.
+3. Pick up a needed material. Confirm the missing amount decreases in
+   both the shopping list and the tracker.
+
+Crafting Workshop 0.9.21
+Changes from 0.9.20
+
+• Hover over a crafting reagent in your bags to see the auction price
+  per item and the total for the hovered stack before auction fees.
+• Skip unavailable prices and avoid duplicate auction rows when
+  ForeverRecipes or Auctionator already shows a faction price.
+• Use /cwork bagprices off or /cwork bagprices on for this character.
+• Refresh an open Workshop when a bag hover first detects expired prices.
+• The AddOns list now shows Crafting Workshop – Profit & Gathering.
+  The folder, saved data and commands stay the same.
+
+Crafting Workshop 0.9.20
+Changes from 0.9.19
+
+• Show and sort sale value, material cost and profit for one whole craft
+  in Opportunities. Multi-item recipes still show the unit prices in the
+  selected recipe details.
+• Price all finished items on each Crafting Plan row. The selected
+  recipe shows the total cost of replacing the planned ingredients.
+• Center Workshop and Track in plan below the profession window so the
+  buttons leave room for ProfPlanner at the right.
+• Remove the extra Professions recipe list, filters and unit price
+  columns. Blizzard or ForeverRecipes manages the profession window.
+• Read TradeSkillMaster minimum buyouts when a current Workshop faction
+  scan is unavailable. Keep neutral markets and native scans separate.
+• Price intermediate materials across all needed crafts. Correct scroll
+  payback rounding for recipes that produce multiple items.
+
+Crafting Workshop 0.9.19
+Changes from 0.9.18
+
+• Let ForeverRecipes 2.12.5 handle its list and prices. Workshop and
+  Track in plan stay available for supported selections. Check the visible
+  recipe again on click, including when viewing an unlearned recipe.
+• With Blizzard's list, keep Filter > Recipes and optional AH prices.
+  Keep native names and counts in place and omit skill percentages.
+• Label the scanned price AH each. For recipes that make multiple items,
+  show how material cost divides across the output and show craft profit.
+• Check Skinning sources against reported yields. Add three materials and
+  mark approximate outdoor areas. Keep the creature and level visible.
+• Protect newer ForeverRecipes prices and ignore invalid shared quotes.
+
+Crafting Workshop 0.9.18
+Changes from 0.9.17
+
+• Move Learned, All and Unlearned into the normal profession Filter menu.
+  Keep the same search box, category headers, recipe rows and scrollbar.
+• Keep Blizzard's crafting form visible when it matches the selected
+  learned recipe. Use the reference panel for missing recipes.
+• Move recipe names closer to the left, especially without a skill icon.
+• Detect an already open crafting profession when the game skips its open
+  event. Refresh visible counts and guard against recycled icon clicks.
+
+Crafting Workshop 0.9.17
+Changes from 0.9.16
+
+• Switch between Learned, All and Unlearned in Blizzard's profession
+  window. Search by recipe or reagent and browse by category.
+• View sources and bag counts, track missing item recipes, and return
+  to the normal crafting controls for a learned recipe.
+• Include 170 direct enchants for reference alongside item recipes and
+  additional recipes reported by WoW Forever.
+• Move estimated skill gains left of recipe names. Reserve room on the
+  right for large unit prices, craftable counts and native lock icons.
+• Clear the catalog when switching professions, viewing linked recipes,
+  entering combat or switching to gamepad controls.
+
+Crafting Workshop 0.9.16
+Changes from 0.9.15
+
+• Remove Stock targets, its commands and the recipe shortcut. Existing
+  queues and hidden items remain. Old stock settings are ignored.
+• Limit the catalog to Forever. Exclude seven seasonal categories and
+  26 recipes. Preserve any retired quantities outside the active queue.
+• Open the selected recipe when editing a larger plan from Professions.
+  Restore hidden inputs and intermediate steps on explicit tracking.
+• Respect finished items set aside for other goals when checking bags.
+• Match displayed vendor prices to the selected sellers and zone. Use
+  known same-map pins if a visit reveals no precise location.
+• Show drop locations even when several recipes can make the same item.
+• Discard interrupted auction results if a replacement search arrives
+  between pages. Account for concurrent replication cooldowns.
+
+Crafting Workshop 0.9.15
+Changes from 0.9.14
+
+• Fit ten materials in the floating tracker before scrolling. Hover an
+  icon for a gathering area, drop source or merchant with coordinates
+  where available. Text and quantity columns stay clear.
+• Find supplies in Gathering > Vendors or use /cwork vendor vial.
+  Search sellers or zones, filter by profession, set waypoints and
+  track supplies. Distinguish community reports from personal visits.
+• Keep multiple sellers per item. Only a complete, unfiltered merchant
+  visit can retire a missing offer. Remove the unsupported base vendor
+  price for Flask of Oil.
+• Show skill-up estimates in Blizzard's profession list below skill 300.
+  Track the selected recipe or remove a single craft from that screen.
+  Larger quantities open the plan so you can adjust them.
+
+Crafting Workshop 0.9.14
+Changes from 0.9.13
+
+• Show the unit auction ask on Blizzard's crafting recipe rows.
+  Refresh on scan, reopen and expiry. Defer to ForeverRecipes or
+  AuctionMaster if loaded. Use /cwork rows off to hide the column.
+• Filter Gathering by plan, tracked items, material type, chance drops
+  or skill band. Sort by price, skill or name, or keep plan needs first.
+• Shift-click an item icon to fill the Auction House Buy search box.
+  You decide when to submit the search.
+
+Crafting Workshop 0.9.13
+Changes from 0.9.12
+
+• Share completed faction scans with ForeverRecipes 2.12.5. Close the
+  Auction House to refresh estimates. Use /cwork foreverrecipes off
+  to disable sharing for this character.
+• Drag the scrollbar between the arrows on long lists. Fit four-digit
+  gold prices, silver, copper and profit signs in narrow columns.
+• Retry incomplete profession data and update costs, plans and tracker
+  quantities together. Clear old yields on unlearning or build changes.
+• Stop a pending click on Create if its ingredients change. Leave
+  missing or selectable inputs to the profession window.
+• Reserve materials for competing transmutations so collecting a listed
+  ingredient can clear the shopping list without an extra purchase.
+
+Crafting Workshop 0.9.12
+Changes from 0.9.11
+
+• Correct 207 recipes across six professions using Blizzard's reagent
+  hotfixes. Verify fixed quantities for learned recipes in Professions.
+• Add Workshop to the Professions overview as soon as it loads.
+• Default to compact category rows. Show difficulty colors and estimated
+  skill-up chances until 300. Keep an explicit Flat list selection.
+• Keep the tracker visible beside Workshop and restore its position
+  when you close Workshop. Add Set waypoint beside pinnable locations.
+• Show the result count until a completed scan supplies a baseline.
+  Return to counts when the market outgrows the previous scan.
+
+In-game checks
+
+1. Restart WoW, open the Professions overview and look for Workshop.
+2. Open Alchemy and check Greater Mageblood Elixir. One craft takes
+   2 Blindweed, 1 Arthas' Tears and 1 Crystal Vial.
+3. Turn on the tracker, select Blindweed and try Set waypoint. Click
+   a zone to open the map. Check tracker progress after a pickup.
+4. At an auctioneer, click Workshop Scan once. Wait for the 100% chat
+   message and check a price against the current minimum buyout.
+
+Crafting Workshop 0.9.11
+Changes from 0.9.10
+
+• Workshop Scan now reads Forever's paged search results. It waits for
+  each reply and client readiness. Unanswered listing replication no
+  longer locks the browse button for 15 minutes. The button shows
+  approximate progress and chat reports milestones and failures.
+• Show the last scanned asking price of each product in Used in recipes.
+  Add 57 Gathering items, including all nine Scarce materials, with
+  bonus sources, reported kill locations and recipe scroll drops.
+• Add collapsible profession categories to Opportunities. Use native
+  scroll buttons and move the tracker toggle beside Tracker items.
+• Plan unlearned recipes and track their materials before learning them.
+  Only learned recipes can be crafted or assigned stock targets.
+
+In-game checks
+
+1. Restart WoW to load the added category file. At an auctioneer, click
+   Workshop Scan and wait for the 100% message before searching.
+2. Check a familiar potion against its current minimum buyout. Open
+   Gathering, find its herb and check the price in Used in recipes.
+3. In Opportunities, click Categories. Queue an unlearned recipe, then
+   click Turn tracker on in Crafting Plan and close Workshop.
+
+Crafting Workshop 0.9.10
+Changes from 0.9.9
+
+• Start the account cooldown when a full scan is requested. Keep it
+  through a close, timeout or character switch. Disable Workshop Scan
+  while the Auction House is busy. Workshop never retries automatically.
+• Show progress, cooldown time and recent scan failures with /cwork scan.
+• Allow large scans to finish while listings are still being read.
+  Keep the last complete prices if another scan replaces the list,
+  the auctioneer changes or the client returns invalid pricing data.
+• Exclude sold auctions from asking prices and available supply.
+
+Crafting Workshop 0.9.9
+Changes from 0.9.8
+
+• Retry missing recipe quantities and ignore stale results from other
+  recipes. Wait for the right quantity before suggesting a stock batch.
+• Keep newly learned recipes visible while the profession list and
+  spellbook catch up. Recheck output quantities before submitting a craft.
+• Release unavailable finished items after a batch settles so that new
+  pickups count immediately. Keep banked items protected.
+• Keep the selected Gathering material visible as pickups change the order.
+
+Crafting Workshop 0.9.8
+Changes from 0.9.7
+
+• Restore Have / goal, Need, Cost each and Source in Shopping list.
+  Keep planned materials in the same order in Tracker items.
+• Add materials from Gathering to the tracker, even with no recipes
+  queued. Update counts as you collect items and combine matching goals.
+• Reserve shared inputs across recipes and protect completed final
+  crafts from being spent on other steps. Recalculate remaining work
+  after pickups, bank transfers and intermediate crafts.
+• Reduce repeated price calculations in large plans and on unchanged
+  profession and vendor updates. Avoid extra redraws when opening
+  Workshop and release temporary vendor waypoint data.
+
+Crafting Workshop 0.9.7
+Changes from 0.9.6
+
+• Show a disabled Create 0 of X and a reason when a step is unavailable.
+  The separate Profession button can switch skills while you keep the
+  selected craft in view.
+• Share one materials table between Shopping list and Tracker items.
+  Keep selection, scroll position and input details when switching.
+  Hide and restore materials or intermediate crafts in Tracker items.
+• Open the world map on location clicks. Mark known coordinates with
+  TomTom or the game's waypoint system. Click again for the next point.
+• Prevent circular transmute plans and prices that rely on consuming
+  the very product being made. Keep other recipes' paths independent.
+• Select the correct intermediate when opening Workshop for the first
+  time from the floating tracker.
+
+Crafting Workshop 0.9.6
+Changes from 0.9.5
+
+• Inspect queued recipes and Make first rows at the bottom of Shopping
+  list. Click an input to follow its ingredients or see its sources.
+  Use View recipe to open Opportunities.
+• Keep clicks and tooltips on the intended item when rows move. Preserve
+  small wheel movements. Share pending icon loads for the same item.
+• Open the requested plan view directly without first pricing the catalog.
+• Stop counting forgotten recipes toward stock targets. Keep their
+  queue entries available to reduce or remove.
+
+Crafting Workshop 0.9.5
+Changes from 0.9.4
+
+• Keep both crafting professions' recipes and costs current when
+  switching skills. Group finished crafts by profession after the parts.
+• Open Gathering with both learned primary gathering skills selected.
+  When a material has no matching recipes, show other resources in the
+  same zones and link to their locations.
+• Handle small wheel movements in lists and the tracker. Ignore clicks
+  when a refresh or scroll changes the action under a pressed button.
+• Keep parts needed by other recipes separate from finished goals for
+  the same item. Check bag updates before offering another batch or
+  suggesting a new stock target craft.
+
+Crafting Workshop 0.9.4
+Changes from 0.9.3
+
+• Create all in Craft order starts a batch for the selected recipe with
+  a single click. It respects the remaining plan and your bag contents.
+  Each new recipe waits for a click. A separate Open button switches
+  professions when necessary.
+• Count successful finished crafts toward their queued goal. Recalculate
+  intermediate parts from inventory after each batch. Keep unfinished
+  crafts in the plan if the batch is interrupted.
+• Group smelting before assembly when dependencies permit. Show up to
+  eleven steps, separate the queued recipes from their parts, and flag
+  inputs already in bags or available for withdrawal.
+
+Crafting Workshop 0.9.3
+Changes from 0.9.2
+
+• Stock targets now ask only how many finished items to keep on hand.
+  Existing quantities and queued crafts carry over. Previous minimum
+  shortage and profit conditions are removed. Clear target removes a
+  goal without changing the plan.
+• Add 12 Skinning materials to Gathering. Look up a creature, zone or
+  material with /cwork skinning. See recipes that use cured hides and
+  open zone maps for roaming creatures. Tracker icons show sources.
+• Show the profession of the current recipe, step or gathering material
+  in the window portrait. Use a book for the AddOns list.
+• Refresh uncached item icons when WoW finishes loading them, including
+  when scrolling through a long list. Hover over a detail icon in
+  Gathering or Stock targets to inspect the item.
+
+Crafting Workshop 0.9.2
+Changes from 0.9.1
+
+• Keep three tabs. Crafting Plan opens with Shopping list and keeps the
+  queue visible while you switch views.
+• Move Restock into Crafting Plan as Stock targets. Enter one quantity
+  and add only the selected item's missing crafts. Existing targets and
+  optional limits are preserved. Click Options to edit limits or clear
+  a target. Both /cwork targets and /cwork restock open this view.
+• Start Opportunities on this character's professions. Browse any other
+  crafting profession or the whole catalog from the same dropdown.
+• Move Track plan and the inventory mode below the queue.
+
+Crafting Workshop 0.9.1
+Changes from 0.9.0
+
+• Start Gathering with this character's skills. Browse all keeps the
+  full guide available, including fish before learning Fishing.
+• Prioritize plan materials and learned recipes. Refresh gathering
+  filters when professions change.
+• Explain the shortfall and any skipped order on the Restock page.
+  Saving and applying rules work as before.
+
+Crafting Workshop 0.9.0
+Changes from 0.8.2
+
+• Keep names and prices clear. Hover over icons or a small i for details.
+• Show location hints on tracker icons and the first intermediate below.
+• Restrict the profession picker to this character's crafting skills.
+• Add Gathering for herbs, fish, oils, locations and related recipes.
+• Add Craft order and an option to make learned parts without scan data.
+• Add Restock for per-character targets, minimum shortages and optional
+  profit thresholds. Review suggestions before adding them to a plan.
+
+In-game checks for 0.9.0
+
+1. Open Alchemy. Check the recipe icon and compare hovering over its name.
+2. Try /cwork fishing Blackmouth. Select a zone, then open an oil recipe.
+3. Add a learned potion that uses oil. Compare Craft order with Make my
+   own selected, then check the tracker after making the oil.
+4. Save a target, check the preview and add eligible crafts once. Confirm
+   that the plan reduces the shortfall and the same order cannot repeat.
+
+Crafting Workshop 0.8.2
+Changes from 0.8.1
+
+• Keep Workshop Scan available when Auctionator uses summary mode.
+• Reserve ingredients a recipe needs directly before using the same
+  stock or listings to make optional intermediates.
+• Recheck learned recipes after login and profession changes. Keep
+  existing plans and stop using forgotten recipes for intermediates.
+• Protect existing and saved TomTom pins when cycling through locations.
+
+In-game checks for 0.8.2
+
+1. At an auctioneer, compare /cwork scan with the available scan button.
+   In Auctionator summary mode, Workshop Scan should be visible.
+2. Compare the Copper Modulator recipe with a one-craft plan. The plan
+   should reserve a Copper Bar for the modulator before making bolts.
+3. Click a gathering zone, save the TomTom pin, then click the zone
+   again. The saved pin should remain.
+
+Crafting Workshop 0.8.1
+Changes from 0.8.0
+
+• Keep Gathering saves beside the goal and surplus for gatherable
+  materials in both plan views. At Need 0 the estimate uses the price
+  to replace one item. A dash marks an unavailable estimate.
+• Keep the zone and drop tooltips consistent with this estimate.
+• Explain the current inventory mode and each plan button on hover.
+
+In-game checks for 0.8.1
+
+1. With a valid price for Icecap, queue four Major Mana Potions and
+   select Icecap. Check Gathering saves at 7, 8 and 12 Icecap.
+2. Open Tracker items and move some Icecap to your personal bank.
+   Switch inventory modes and verify the quantity and per-item value.
+3. Hover over the top buttons, switch views and check the updated help.
+
+Earlier releases
+The following entries describe historical behavior.
+
+Crafting Workshop 0.8.0
+Changes from 0.7.0
+
+• Keep all required materials on the plan, including those already
+  covered. The tracker and plan show actual holdings above the goal.
+  Need stays at zero until stock drops below the goal.
+• Show bank withdrawals on the same row as the material. The plan only
+  asks for the quantity needed after using what is in bags.
+• Show the unit price in both material views. At zero needed, show what
+  one unit would cost to replace. Each queued recipe also shows the
+  asking price per item beside profit. Saved plans carry over.
+
+In-game checks for 0.8.0
+
+1. Queue four Major Mana Potions. With 12 Icecap, check for 12 / 8,
+   Need 0 and a unit price if a quote is available. Select the row to
+   see 4 extra. Close Workshop and check the tracker.
+2. Move some stock to the personal bank. Switch inventory modes and
+   verify Need and Withdraw. Change the craft quantity across the goal.
+3. Hide a completed material on the tracker. Check that the price and
+   zero remain in Crafting Plan. Restore it from Tracker items.
+
+Crafting Workshop 0.7.0
+Changes from 0.6.0
+
+• Added an optional movable, collapsible tracker outside Workshop.
+  Materials stay visible when their goal is met. Dismiss a row with ×
+  and restore it from Tracker items. Hidden rows still count in the plan.
+• Bags + bank counts the game's reported personal inventory by default.
+  Use Bags only to plan from carried materials. Withdrawals appear on
+  separate From bank rows. Replacement costs and profit stay independent
+  of ownership. The Opportunities tab still checks carried items only.
+• Added /cwork track and /cwork items. The reset command also restores
+  the tracker position. Saved plans and markets carry over unchanged.
+
+In-game checks for 0.7.0
+
+1. Add two recipes sharing a material. Select Track plan and close
+   Workshop. Verify that the goal combines both recipes. Move the
+   tracker, fold it, reopen it and check its position after a reload.
+2. Open the bank. Deposit and withdraw a reagent. Compare Bags + bank
+   and Bags only, then check the tracker again away from the bank.
+3. Reach a goal. Hide it using ×, reopen /cwork items, click Show and
+   verify that closing Workshop restores the completed row.
+4. Turn tracking off. Confirm the shopping list and plan are intact.
+
+Crafting Workshop 0.6.0
+Changes from 0.5.0
+
+• Reuse full scans from Auctionator and other addons that call the
+  standard Blizzard scan function while Workshop is listening. Workshop
+  reads the same listings, including quantities, without sending another
+  query. Price updates from individual searches remain fallback data.
+• Hide the extra button when Auctionator's full scanner is detected
+  and sharing is available. Renamed the standalone button Workshop Scan.
+  The /cwork scan command tells you which button to use.
+• Mark reused results as Shared scan in the header and price tooltips.
+  Store only the cooldown timestamp across characters. Both scan paths
+  keep each character's plan and separate market prices intact.
+• Fixed interrupted scans when the game repeatedly announces cached
+  items. The first response starts a single read. Cancelled or incomplete
+  reads leave the last complete price list and its original age intact.
+
+In-game checks for 0.6.0
+
+1. With Auctionator enabled, visit an auctioneer. Check that Workshop
+   adds no visible scan button. Run Full Scan once and keep the window
+   open. Check /cwork for Shared scan and compare item prices with WoW.
+2. Search for one item. Check that the full scan age keeps advancing.
+   Type /cwork auctionator off. The Workshop button should display the
+   remaining cooldown. Type /cwork auctionator on to hide it again.
+3. Without Auctionator, use Workshop Scan after the cooldown. Verify
+   one completion message, then check a recipe and the crafting plan.
+4. On another eligible scan, close the window during the read. The old
+   prices and selected market should remain unchanged. Check a second
+   auction house after cooldown to verify faction and Blackwater prices.
+
+Crafting Workshop 0.5.0
+Changes from 0.4.0
+
+• Scan Prices is the only Workshop control on Blizzard's Auction House.
+  Removed search handoffs, recipe queries, the market picker and all
+  live auction controls in Workshop. The former scan command now gives
+  directions to the button. The addon leaves the game's searches intact.
+• The window could hide before an auction close event arrived. Scans
+  now check window visibility, the interaction when available, and the
+  market before starting or processing results. A failed scan cannot
+  switch markets or replace a good snapshot.
+• The auctioneer determines the market. Each successful scan changes
+  the saved price source and fee together. An unidentified market cannot
+  write into a known cache. Ask each clarifies that prices are estimates
+  based on listings.
+• A restricted vendor offer could count as an unlimited source or fall
+  back to the catalog price. Workshop now shows the restriction and
+  prices usable alternatives instead.
+• A request to open a profession used to close Workshop before WoW
+  confirmed it. The window now waits for a matching recipe response.
+  Changing a selection or tab cancels the pending handoff.
+• Fixed stale output quantities after a profession updates and removed
+  a selected recipe scroll from the source panel after learning it.
+
+In-game checks for 0.5.0
+
+1. At an auctioneer, look under the bottom-right corner for Scan Prices.
+   Check that opening the window leaves your current search untouched.
+   Start a scan and keep the Auction House open until the count appears.
+2. Open /cwork, check the market and compare an asking price with the
+   native screen. Close the auction window and verify the two crafting
+   tabs still work. Check a second market after the cooldown if available.
+3. Open a profession, select a learned recipe and click Profession in
+   Workshop. Check that WoW selects it. Verify that adding to a plan
+   leaves the game's tracked recipes unchanged.
+4. Visit a restricted seller. Check its location hint, then select a
+   gathering point to test TomTom or WoW's map fallback.
+
+Crafting Workshop 0.4.0
+Changes from 0.3.1
+
+• Kept two tabs, Opportunities and Crafting Plan. Removed the Auctions and
+  Ledger panels, mailbox tracking, watchlist, manual sales and price editor.
+• Deleted timed gathering and hourly estimates. The upgrade removes each
+  character's old run samples and manual price overrides in every market.
+  Other saved data, including the original scan timestamps, stays intact.
+• Added a Scan Prices shortcut at Blizzard's auction window. Live controls
+  disappear when the Auction House closes. Search in AH uses the game's
+  search. You can refresh one recipe during the full scan cooldown.
+• Added ROI, per-item gathering savings and shared gathering locations.
+  Recipe tooltips explain fees, replacement cost and scroll payback.
+• Kept optional TomTom waypoints and Auctionator fallback. The native
+  scanner, planner and gathering guide work without either addon.
+• Added upgrade, shortcut and offsite tests. Expanded the screen suite to
+  cover the same recipe and plan actions away from and at an auctioneer.
+
+In-game checks for 0.4.0
+
+1. Open a profession, then /cwork. Verify Learned and Unlearned, including
+   a scroll source. Away from an auctioneer, check that live controls hide.
+2. Open Blizzard's Auction House. Confirm the selected market and scan
+   with Workshop closed. Open Workshop, refresh one recipe and check its
+   tooltip against the ingredient prices. Try Search in AH on a reagent.
+3. Leave the auctioneer. Queue two recipes that share an ingredient and
+   verify the remaining quantity against bag contents. Click a gathering
+   location twice to cycle through available points.
+4. Check a saved plan after reloading. Verify that the price source and
+   acquisition timestamp still match the saved scan.
+
+Crafting Workshop 0.3.1
+Changes from 0.3.0
+
+• The Auctions shopping list displayed the lowest market price even when
+  that quote was your own listing, a vendor cost less or you needed more
+  units than the cheapest listing supplied. Cost each now follows the
+  planner. A separate Market each column keeps asking prices visible.
+• Fixed premature rounding in full scans and individual price checks.
+  Three Dreamfoil listed together at 301 copper now cost 301 copper in a
+  craft. The old calculation reported 300 and could show a false profit.
+• Fixed missing gathering rates on the plan. Select a reagent to compare
+  its measured savings by zone across runs for the queued recipes.
+• Learned recipe rows show the last recorded gross price per item. Missing
+  recipes show a compact source hint. Hover for the full text.
+• Corrected the bounds of recipe, reagent and auction quantity columns.
+  Scroll rows retain their full names in the detail panel and tooltips.
+• Added regression checks for fractional prices, mixed supply, shopping
+  and gathering. A separate suite visits 49 simulated screen states.
+
+In-game checks
+
+1. Open your professions, then choose your market and run Scan AH. Check
+   the cheapest market quote against the quantity you can actually buy.
+2. Queue several crafts. From Crafting Plan, select a reagent and choose
+   View auctions. Compare Cost each with the plan's unit cost. Move one
+   unit to your bags and verify the quantity still needed drops by one.
+3. Check a zone with a saved run in both Opportunities and Crafting Plan.
+   The plan counts just the selected material. Hover for the breakdown.
+4. Verify that the last price on a learned recipe matches the most recent
+   sale in its filtered Ledger. Check tooltips and row alignment at your
+   normal game UI scale.
+
+Crafting Workshop 0.3.0
+Changes from 0.2.0
+
+Pricing and plans
+
+• Fixed a case where the planner kept making intermediates after the cheap
+  raw materials ran out. In the Brown Linen Robe test, crafting one bolt
+  and buying two dropped the estimated cost from 40s 30c to 1s 50c.
+• The shopping list now uses unpriced materials in bags for learned
+  intermediates. Profit still requires a replacement price.
+• Profit each on the plan accounts for queued quantities, shared listings
+  and leftover intermediate output. Hover to compare with a single craft.
+• Identified personal auctions still affect asking prices and market
+  history. Workshop excludes them from available reagent and scroll
+  purchases. Refresh older scans to collect the new ownership data.
+
+Auction tools and interface
+
+• Refresh recipe checks the product, direct reagents and any unlearned
+  scroll during the full-scan cooldown. Stop check discards pending prices.
+  Failed, interrupted and timed-out recipe checks retain previous quotes.
+• Known & profitable filters out recipes you have yet to learn. Partial or
+  mixed profession reads are retried before updating learned recipes.
+• Click Last logged sale to filter the Ledger to the selected item. The
+  tooltip compares the last net price with current replacement cost.
+• Gathering rates use the quantity at each price. A ~ identifies projections
+  beyond available supply. Losing the map briefly preserves the timer.
+• Gathering hints appear before the first scan. TomTom remains the first
+  choice for pins. The built-in scanner works with Auctionator disabled.
+
+In-game checks
+
+1. Open your professions and run Scan AH in the correct market. With
+   Auctionator disabled, compare the buyouts with the in-game listings.
+2. During the cooldown, choose Refresh recipe. Stop it halfway through.
+   Confirm previous prices remain, then run it through to completion.
+3. Pick a reagent you have listed for sale. Check the available quantities
+   against other sellers' listings when the game exposes ownership.
+4. Queue a learned recipe, increase its quantity and hover Profit each.
+   Check that moving cloth into bags reduces purchases for a tailoring plan.
+5. Click Last logged sale, then All sales. Check a gathering waypoint with
+   TomTom active. Check the Auctionator toggle if you use it.
+
+Crafting Workshop 0.2.0
+Changes from 0.1.0
+
+Fixes from review
+
+• An invalid auction row could erase saved prices, and errors during a
+  read could leave the scanner permanently busy. Reads now use a separate
+  snapshot, a deadline and checks for changes while a scan is in progress.
+• A single cheap listing could be counted many times across a recipe and
+  its intermediates. Unit estimates and shopping now share one allocation
+  model. They use the quantities recorded at each price and can combine
+  purchases with vendor stock or crafting.
+• Visiting a pricier vendor could replace a cheaper unlimited supplier.
+  The addon retains the cheaper known source across different merchants.
+• Cached recipe costs could outlive expired quotes. Full scans and item
+  checks now have separate expiry times. The window refreshes at expiry.
+• If profession data is still loading, Workshop retries the read briefly.
+• TomTom was bypassed when the default map supported waypoints. Workshop
+  now prefers TomTom and replaces its last temporary pin when you cycle.
+
+Auction tools
+
+• Added Auctions with recipe, shopping, watchlist and catalog views.
+• Added a native per-item refresh and a shortcut to Blizzard's search UI.
+• Added four price levels, daily history and a prior-week median.
+• Auctionator is optional and can be turned off inside Workshop. The addon
+  recognizes late loading and listens for available price updates.
+• Imported 0.1.0 snapshots keep their timestamps. Run a new scan to get
+  listing quantities.
+
+In-game checks
+
+1. With Auctionator disabled, choose the correct market, run Scan AH and
+   compare an item's prices with Blizzard's current listings.
+2. Refresh one item during the full-scan cooldown. Verify the other prices
+   stay unchanged and the recipe margin updates.
+3. Open a known recipe and Shift-click a reagent. Watch it, open the item
+   in the AH, then return to Workshop. Check Watchlist after a UI reload.
+4. With Auctionator enabled, compare its value on the faction tab. Toggle
+   the fallback and verify a fresh Workshop quote remains in use.
+5. With TomTom enabled, click two coordinates for the same herb. Verify
+   the active arrow moves to the second point.

@@ -1,0 +1,37 @@
+## Interface: 16001
+## Title: Crafting Workshop – Profit & Gathering
+## Notes: Compare crafting profits after auction fees, plan batches, check reagent prices in your bags and find gathering spots and vendors.
+## Version: 0.9.28
+## X-Website: https://nkaminsk.dev/crafting-workshop/
+## X-Source: https://github.com/nkaminsk/CraftingWorkshop
+## X-Issues: https://github.com/nkaminsk/CraftingWorkshop/issues
+## Category-enUS: Professions
+## IconTexture: Interface\Icons\INV_Misc_Book_09
+## SavedVariables: CraftingWorkshopScanDB
+## SavedVariablesPerCharacter: CraftingWorkshopDB
+## OptionalDeps: Auctionator, TomTom, ForeverRecipes
+## AddonCompartmentFunc: CraftingWorkshop_Toggle
+
+Data\Recipes.lua
+Data\Categories.lua
+Data\Reference.lua
+Data\SkillUps.lua
+Data\Locations.lua
+Data\Vendors.lua
+Data\Drops.lua
+Workshop.lua
+Market.lua
+Planner.lua
+RecipePrices.lua
+Auctions.lua
+Supplies.lua
+Gathering.lua
+Controls.lua
+Tracker.lua
+FieldGuide.lua
+Batch.lua
+CraftOrder.lua
+Interface.lua
+ProfessionCatalog.lua
+ProfessionButtons.lua
+Events.lua
