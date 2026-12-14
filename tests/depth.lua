@@ -145,7 +145,7 @@ for id,levels in pairs(oracle) do
     count=count+1
 end
 eq(count,W.market.itemCount,"all item levels match")
-eq(W.market.history,nil,"no historical snapshots")
+eq(W.itemHistory(next(W.market.prices)).count,1,"one snapshot after a full scan")
 W.db.job="All professions"
 W.db.filter="All recipes"
 for _,r in ipairs(W.recipes) do W.db.known[r.id]=true end

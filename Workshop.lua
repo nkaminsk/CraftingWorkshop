@@ -344,6 +344,7 @@ function W.init()
         if type(db[key])~="table" then db[key]={} end
     end
     upgrade(db)
+    W.pruneHistory(W.now())
     W.prepareVendors()
     -- Removed recipes cannot be crafted or selected. Keep old quantities
     -- outside the queue so they cannot hold reserved materials forever.

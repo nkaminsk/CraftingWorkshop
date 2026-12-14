@@ -133,6 +133,7 @@ local function showTip(button)
     GameTooltip:ClearLines()
     button.workshopTip(button)
     GameTooltip:Show()
+    UI.historyTip(button)
 end
 
 local function refreshTip(parent)

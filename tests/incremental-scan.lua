@@ -62,6 +62,7 @@ W.scan()
 page({ask(fish,250)})
 send("AUCTION_HOUSE_CLOSED")
 assert(W.price(fish)==250 and W.price(oil)==900,"closing the window retains each known price")
+assert(W.itemHistory(fish).count==1 and W.itemHistory(fish).median==10,"partial pages never enter history")
 advance(86401)
 assert(not W.price(fish) and not W.priceStatus():find("Partial"),"partial quotes also expire")
 send("AUCTION_HOUSE_SHOW")
@@ -85,6 +86,7 @@ assert(W.busy(),"the cumulative list spans two pricing frames")
 send("AUCTION_HOUSE_CLOSED")
 advance(1)
 assert(W.price(oil)==440 and W.price(fish)==450,"keep the last received page on close during pricing")
+assert(W.itemHistory(fish).count==2 and W.itemHistory(fish).points[2].price==300)
 -- A browse scan can share the client with Auctionator. Each new page
 -- should not ask it for every other reagent again.
 local fallbackReads=0

@@ -1,4 +1,4 @@
-Crafting Workshop – Profit & Gathering 0.9.28
+Crafting Workshop – Profit & Gathering 0.9.29
 World of Warcraft Forever  ·  Interface 16001  ·  English
 
 Screenshot tour    https://nkaminsk.dev/crafting-workshop/
@@ -391,6 +391,29 @@ shows 13 / 23. The Dreamfoil row shows Need 10 and Withdraw 8.
 The 8 from the bank count toward the goal. Moving them to your bags leaves
 13 / 23. Bags only would show 5 / 23 before the withdrawal. Neither mode
 changes profit estimates or the In bags filter on Opportunities.
+
+AUCTION HISTORY
+
+Hover over a recipe, reagent or gathered item's icon inside Workshop
+to compare the lowest unit buyouts from your scans. With one scan, the
+popup shows the latest observation. After a second scan, it shows a
+line graph. The gold marker shows the latest listed price and the gold
+horizontal line marks the median. Time runs from the oldest scan on the
+left to the newest on the right. A missing listing breaks the line.
+
+Each completed scan counts once, even when the price stays the same.
+The percentage compares the latest ask with the median after at least
+three listed prices. The times show when you saw a listing in realm
+time. Older scans imported on upgrade and clients without a realm
+calendar use timestamps marked local. These are asking prices. Only
+current quotes feed crafting estimates.
+
+Workshop keeps 14 rolling days per character, with separate faction and
+Blackwater histories. It can carry over your last complete scan from
+0.9.28 if the prices are intact. It records full auction results read
+directly by Workshop, including compatible shared scans. Partial pages
+still update current prices. Individual checks, external cached prices
+and interrupted scans stay out of the graph.
 
 AUCTION PRICES
 

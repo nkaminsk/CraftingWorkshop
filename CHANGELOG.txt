@@ -1,3 +1,13 @@
+Crafting Workshop 0.9.29
+Changes from 0.9.28
+
+• Hover over item icons in Workshop to see 14 days of auction prices.
+  The graph keeps every complete scan and shows gaps for missing listings.
+• Compare the latest and previous scan with the median, low and high.
+  Weekdays and times help distinguish morning and evening prices.
+• Carry over one intact saved scan on upgrade. Preserve the live price
+  and profit calculations during scans and after an interruption.
+
 Crafting Workshop 0.9.28
 Changes from 0.9.27
 

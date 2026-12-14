@@ -258,6 +258,7 @@ function W.prepareMarket()
             market.prices[id],market.books[id],market.partial[id]=nil,nil,nil
         end
     end
+    W.importLastScan(market,now)
 end
 
 local function saveSnapshot(prices, count, details)
@@ -268,6 +269,7 @@ local function saveSnapshot(prices, count, details)
     market.shared = details.shared or nil
     market.browse = details.browse
     market.stamp, market.itemCount = W.now(), count
+    W.recordScan(prices,market.stamp)
     W.invalidate()
 end
 

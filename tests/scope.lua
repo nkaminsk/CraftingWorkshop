@@ -17,7 +17,7 @@ local function clean()
     for _,key in ipairs({"runs","sales","invoices","auctionFilter","restock"}) do
         equal(W.db[key],nil,"no "..key.." storage")
     end
-    for _,key in ipairs({"overrides","watch","history"}) do
+    for _,key in ipairs({"overrides","watch"}) do
         equal(W.market[key],nil,"no market "..key.." storage")
     end
 end
@@ -49,6 +49,8 @@ equal(W.frame,nil,"shortcut works on its own")
 equal(scan.enabled,false,"no concurrent full scan")
 send("REPLICATE_ITEM_LIST_UPDATE")
 equal(W.price(13463),4000,"quote loaded")
+send("REPLICATE_ITEM_LIST_UPDATE")
+equal(W.itemHistory(13463).count,1,"duplicate event keeps a single observation")
 equal(scan.text,"Workshop 100%","short confirmation on completion")
 advance(2)
 scan.scripts.OnUpdate(scan,1)
