@@ -1,6 +1,6 @@
 -- Exercise only the public frame surface and selection notifications needed
 -- by Workshop. The separately installed recipe browser owns the rest.
-local function exercise(late,unsupported)
+local function exercise(version,late,unsupported)
     CraftingWorkshopDB,CraftingWorkshopScanDB=nil,nil
     local fr={Favorites={},GatheringPanel={},navigation={},ScrollList={}}
     ForeverRecipes=not late and fr or nil
@@ -10,7 +10,7 @@ local function exercise(late,unsupported)
         return loaded,loaded
     end
     function C_AddOns.GetAddOnMetadata(name,key)
-        if name=="ForeverRecipes" and key=="Version" then return unsupported and "99.0.0" or "2.12.5" end
+        if name=="ForeverRecipes" and key=="Version" then return version end
     end
     function GetProfessions() return 1 end
     function GetProfessionInfo() return "Alchemy",0,300,300,0,0,171 end
@@ -72,22 +72,22 @@ local function exercise(late,unsupported)
         return {GetRecipeID=function() return form.current.recipeID end}
     end
     form:Init(api.GetRecipeInfo(oil))
-    local preview=CreateFrame("Frame",nil,page)
-    preview:Hide()
+    local preview
     fr.page,fr.lastInfo=page,api.GetBaseProfessionInfo()
     local nativeReady=true
     function fr.NativeRecipeSelected(owner,id)
-        return nativeReady and owner==page and not preview:IsVisible() and form.current.recipeID==id
+        return nativeReady and owner==page and not (preview and preview:IsVisible()) and form.current.recipeID==id
     end
     -- A previously clicked row can disagree with a preview opened via a reagent.
     function fr.ScrollList.GetUserSelected() return {recipeID=oil,line=171,info=api.GetRecipeInfo(oil)} end
     local function showPreview(id,learned)
+        preview=preview or CreateFrame("Frame",nil,page)
         preview.frRecipeInfo,preview.frLearned=info(id,learned),learned
         preview:Show()
         fr.Favorites.UpdateDetails(page,preview.frRecipeInfo,preview)
     end
     local function notify()
-        fr.RefreshDiagnosticDetails(page,preview.frRecipeInfo or form.current)
+        fr.RefreshDiagnosticDetails(page,preview and preview.frRecipeInfo or form.current)
         advance(.1)
     end
     send("ADDON_LOADED","Blizzard_Professions")
@@ -152,6 +152,10 @@ local function exercise(late,unsupported)
     notify()
     assert(not track:IsVisible(),"navigation in progress")
     fr.navigation.pending=nil
+    fr.pendingRecipeDetails=page
+    notify()
+    assert(not track:IsVisible(),"deferred recipe details")
+    fr.pendingRecipeDetails=nil
     notify()
     assert(track:IsVisible())
     fr.GatheringPanel.Show(page,{itemID=13463})
@@ -182,7 +186,9 @@ local function exercise(late,unsupported)
     assert(not next(W.db.plan) and not W.frame)
 end
 
-exercise(false)
-exercise(true)
-exercise(false,true)
+for _,version in ipairs({"2.12.5","2.13.0","2.14.0"}) do
+    exercise(version,false)
+    exercise(version,true)
+end
+exercise("2.14.1",false,true)
 print("Passed profession companion load order, visible selection, click and integration checks.")

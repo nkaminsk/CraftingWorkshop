@@ -32,19 +32,26 @@ C_Map.GetMapInfo=function(map)
 end
 C_Map.OpenWorldMap=function(map) mapped=map end
 local guide=W.createFieldGuide(UIParent,function(recipe) opened=recipe end)
+local function materialCount()
+    local count=0
+    for _,entry in ipairs(guide.items.data) do if entry.item then count=count+1 end end
+    return count
+end
 W.db.studied.Alchemy=true
 W.refreshJobs()
 guide:draw()
-eq(#guide.items.data,134,"missing profession API keeps the full reference accessible")
+eq(materialCount(),82,"saved Alchemy provides the initial list without the profession API")
+guide.browse:click()
+eq(materialCount(),519,"the full reference remains accessible")
 local skills={[1]=171,[2]=182,[6]=356}
 function GetProfessions() return 1,2,nil,nil,nil,6 end
 function GetProfessionInfo(i) return "Localized",0,1,75,0,0,skills[i] end
 W.refreshJobs()
 guide:draw()
-eq(#guide.items.data,60,"learned herbs and fish without ore or creature spawns")
+eq(materialCount(),104,"alchemy inputs and both gathering skills, without duplicates")
 eq(guide.buttons.Mining:IsShown(),false,"no mining filter for herbalist")
 guide.buttons.Fishing:click()
-eq(#guide.items.data,24,"all catalog fish")
+eq(#guide.items.data,26,"all catalog fish")
 guide.search:SetText("FiReFiN  Coast")
 eq(#guide.items.data,1,"combine fish and zone names")
 eq(guide.selected,6359,"selected Firefin Snapper")
@@ -140,43 +147,46 @@ skills[2]=182
 GetProfessions=function() return 1,2 end
 W.refreshJobs()
 guide:draw()
-eq(#guide.items.data,36,"alchemy and herbalism only show herbs")
+eq(materialCount(),82,"alchemy inputs include gathered herbs and drops")
 eq(guide.search:GetText(),"","clear old mining query after skill change")
 eq(guide.buttons.Mining:IsShown(),false,"stale studied mining ignored")
 eq(guide.buttons.Fishing:IsShown(),false,"no fishing button by default")
-eq(guide.buttons.All:IsShown(),false,"one method requires no all button")
-eq(guide.selected,13463,"plan materials still come first")
+eq(guide.buttons.All:IsShown(),true,"return from herbs to all alchemy materials")
+eq(guide.selected,8925,"missing vials come before herbs already in bags")
+guide.buttons.Herbalism:click()
+eq(#guide.items.data,36,"individual gathering skill still shows herbs only")
 for _,item in ipairs(guide.items.data) do eq(item.method,"Herbalism","learned materials only") end
 guide.browse:click()
-eq(#guide.items.data,134,"browse the complete reference on demand")
+eq(materialCount(),519,"browse the complete reference on demand")
 guide.buttons.Fishing:click()
-eq(#guide.items.data,24,"reference still includes fish")
+eq(#guide.items.data,26,"reference still includes fish")
 guide.browse:click()
-eq(#guide.items.data,36,"return to learned gathering")
+eq(materialCount(),82,"return to the character's materials")
 guide:selectMethod("Fishing","blackmouth")
 eq(guide.selected,6358,"explicit lookup works before learning Fishing")
 eq(guide.browse:GetText(),"My skills","return from reference")
 guide:selectMethod("All")
-eq(#guide.items.data,36,"gather resets to learned skills")
+eq(materialCount(),82,"gather resets to learned skills")
 C_TradeSkillUI.GetProfessionInfoBySkillLineID=function(line)
     if line==186 then error("data unavailable") end
     if line==356 then return {skillLevel=1} end
 end
 W.refreshJobs()
 guide:draw()
-eq(#guide.items.data,60,"recover learned fishing missing from slots")
+eq(materialCount(),104,"recover learned fishing missing from slots")
 guide.buttons.Fishing:click()
-eq(#guide.items.data,24,"recovered fishing is selectable")
+eq(#guide.items.data,26,"recovered fishing is selectable")
 C_TradeSkillUI.GetProfessionInfoBySkillLineID=function() return {skillLevel=0} end
 GetProfessions=function() return 1 end
 W.refreshJobs()
 guide:draw()
-eq(#guide.items.data,134,"no supported gathering skills opens reference")
-eq(guide.browse:IsShown(),false,"no empty my skills option")
+eq(materialCount(),82,"a crafter without gathering sees profession inputs")
+eq(guide.browse:IsShown(),true,"crafters can still browse other jobs")
+W.db.plan={}
 GetProfessions=function() return nil,nil,nil,nil,nil,6 end
 W.refreshJobs()
 guide:draw()
-eq(#guide.items.data,24,"secondary fishing alone restricts results to fish")
+eq(materialCount(),26,"secondary fishing alone restricts results to fish")
 guide:selectMethod("Fishing","Blackmouth")
 eq(#guide.recipes.data,0,"no crafting links from stale scans or the picker fallback")
 eq(W.visibleJob("Fishing"),false,"gathering never becomes a crafting profession")
@@ -186,7 +196,7 @@ W.db.plan={}
 W.db.known={[7837]=true}
 W.refreshJobs()
 guide:draw()
-eq(guide.items.data[1].item,6359,"reagents in learned recipes rank first")
+eq(guide.selected,6359,"reagents in learned recipes rank first")
 eq(guide.recipes.data[1].recipe.id,7837,"learned recipe comes first")
 -- Exercise the actual UI refresh path, including a skill-up that keeps the same skills.
 guide:Hide()
@@ -201,14 +211,14 @@ GetProfessions=function() return 1,2 end
 send("SKILL_LINES_CHANGED")
 advance(1)
 eq(pcall(find,"Fishing","Button"),false,"dropped fishing is hidden without reopening")
-eq(find("Herbalism","label"):IsVisible(),true,"switch to herbs on skill change")
+eq(find("Herbalism","Button"):IsVisible(),true,"herbs available on skill change")
 command("fishing Blackmouth")
 eq(find("Oily Blackmouth","label"):IsVisible(),true,"slash command opens reference")
 command("gather")
 eq(pcall(find,"Fishing","Button"),false,"gather returns to learned list")
 -- Filling the larger Silverleaf goal moves Peacebloom up one place.
 W.db.plan={[1245250]=2,[1245246]=1}
-command("gather")
+command("herbs")
 local peacebloom=materialButton(2447)
 local list=peacebloom:GetParent()
 peacebloom:click()
@@ -237,6 +247,7 @@ eq(W.gatheringSkills.Skinning,true,"skinning skill detected")
 eq(pcall(find,"Herbalism","Button"),false,"no herb filter for skinner")
 guide:Show()
 guide:draw()
+guide.buttons.Skinning:click()
 eq(#guide.items.data,37,"skinning list only")
 eq(guide.selected,4234,"heavy leather needed first")
 eq(guide.items.data[1].target.missing,10,"two pairs of shoulders less stock")

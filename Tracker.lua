@@ -8,6 +8,13 @@ function W.inventoryLabel()
     return W.db.tracker.bagsOnly and "Bags only" or "Bags + bank"
 end
 
+-- A reagent can be watched even when no source has been recorded yet.
+-- Keep skill-only materials and previously observed vendor stock eligible.
+local function trackable(id)
+    return W.byReagent[id] or W.spots[id] or W.supplyIndex[id]
+        or (W.names[id] and W.db.vendorOffers[id])
+end
+
 -- A material supplied from stock or purchases and a batch making more
 -- of it are separate tasks. Never quote the batch as a second purchase.
 function W.materialRows(targets,steps,includeGathering)
@@ -23,8 +30,8 @@ function W.materialRows(targets,steps,includeGathering)
     if includeGathering and next(gathering) then
         local planned,extra={},{}
         for _,entry in ipairs(targets) do planned[entry.item]=true end
-        for id in pairs(gathering) do
-            if not planned[id] and (W.spots[id] or W.supplyIndex[id] or W.db.vendorOffers[id]) then
+        for id,watched in pairs(gathering) do
+            if watched==true and not planned[id] and trackable(id) then
                 local entry=W.planStock(id)
                 entry.manual=true
                 extra[#extra+1]=entry
@@ -111,6 +118,13 @@ local function sourceTip(row)
         end
         local first,second=sources[1],sources[2]
         if locationSource and locationSource~=first then first,second=locationSource,first end
+        -- Several creatures can share the same farming spot. Prefer an
+        -- alternative zone when both hover slots are for creature drops.
+        if first and first.kind=="Mob" and second and second.kind=="Mob" and first.map==second.map then
+            for _,source in ipairs(sources) do
+                if source.kind=="Mob" and source.map and source.map~=first.map then second=source break end
+            end
+        end
         for _,source in ipairs({first,second}) do
             if source.kind=="Mob" then
                 UI.line(location(source,source.detail))
@@ -119,6 +133,8 @@ local function sourceTip(row)
             elseif source.kind=="Vendor" then
                 UI.line(location(source,source.title))
                 UI.line(source.detail..(source.reported and "  ·  Reported" or source.reportedPin and "  ·  Approximate" or ""))
+            elseif source.kind=="Market" then UI.line(source.title)
+            elseif source.kind=="Hint" then UI.line(source.title.."  ·  "..source.detail)
             else UI.line(source.detail) end
         end
     end
@@ -180,9 +196,8 @@ local function restoreInputs(recipe,steps,hidden)
 end
 
 function W.toggleGatheringItem(id)
-    if not id then return end
+    if not id or not trackable(id) then return end
     local settings=W.db.tracker
-    if not (W.spots[id] or W.supplyIndex[id] or W.db.vendorOffers[id] or settings.gathering[id]) then return end
     if settings.gathering[id] and settings.enabled and not settings.hidden[id] then
         settings.gathering[id]=nil
     else

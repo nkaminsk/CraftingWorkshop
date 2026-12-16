@@ -1,3 +1,23 @@
+Crafting Workshop 0.9.30
+Changes from 0.9.29
+
+• Choose Profession under Sort by in Gathering to see all 12 professions
+  on one page. Your learned professions appear first. Open one to see
+  its materials grouped by source, then sort within it by price or name.
+• Browse all 519 crafting reagents in Gathering, including drops, vendor
+  supplies, intermediate crafts and enchanting materials. Start with
+  this character's professions, plan and tracked materials.
+• Collapse source groups or search across them. Try /cwork gather Heart
+  of the Wild to see creatures, zones and approximate waypoints.
+• Track any reagent, including those without a confirmed location.
+  Click a crafting source to open its recipe.
+• Restore Track in plan, the default AH price column and faction scan
+  sharing with ForeverRecipes 2.13.0 and 2.14.0. Keep support for 2.12.5 and
+  preserve existing column choices.
+• Skip sharing if another price provider becomes active during a scan.
+• Show the Sacred Cloth quest and Meilosh's recovery instructions for
+  Mooncloth Boots, even if the saved source still says trainer.
+
 Crafting Workshop 0.9.29
 Changes from 0.9.28
 

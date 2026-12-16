@@ -12,6 +12,15 @@ local function indexRecipes()
     local faction=UnitFactionGroup("player")
     W.pendingFaction=faction~="Horde" and faction~="Alliance"
     W.byID, W.byProduct, W.byReagent, W.byJob = {}, {}, {}, {}
+    -- An enchant-only input is still a reagent for Gathering, prices and
+    -- the tracker. It has no item output to invalidate in the planner.
+    for _,pool in pairs(W.catalogExtras) do
+        for _,recipe in ipairs(pool) do
+            for _,mat in ipairs(recipe.mats) do
+                W.byReagent[mat[1]]=W.byReagent[mat[1]] or {}
+            end
+        end
+    end
     for _, job in ipairs(W.jobs) do W.byJob[job] = {} end
     local catalog=W.recipes
     W.recipes={}
@@ -72,7 +81,7 @@ function W.bags(id)
 end
 
 function W.itemName(id)
-    return W.names[id] or W.catalogNames[id] or ("Item " .. tostring(id))
+    return W.names[id] or ("Item " .. tostring(id))
 end
 
 -- Browsing the catalog never changes this character's profession set.
@@ -515,7 +524,8 @@ local function readQuantities(api,recipe,previous)
 end
 
 function W.source(recipe)
-    local method = W.db.sources[recipe.id] or recipe.source
+    -- A cached trainer hint can outlive a change to how the recipe is learned.
+    local method = (not recipe.preferCatalogSource and W.db.sources[recipe.id]) or recipe.source
     if recipe.scroll and W.db.shops[recipe.scroll] then
         local shop = W.db.shops[recipe.scroll]
         local status=shop.restriction and (" ("..shop.restriction..")") or ""

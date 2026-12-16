@@ -1,4 +1,4 @@
--- Exercise the optional list preference and scan bridge for ForeverRecipes 2.12.5.
+-- Exercise the optional list preference and scan bridge for supported versions.
 local W=dofile("tests/client.lua")
 assert(W.hasForeverRecipesBridge()==false,"no add-on API during startup")
 local faction="Alliance"
@@ -32,7 +32,10 @@ C_AddOns.IsAddOnLoaded=loaded
 version="3.0.0"
 W.preferRecipeSales()
 assert(ForeverRecipesDB==nil,"don't change an unknown schema")
-version="2.12.5"
+version="2.13.0"
+assert(W.hasForeverRecipesBridge())
+version="2.14.0"
+assert(W.hasForeverRecipesBridge(),"installed companion version")
 W.preferRecipeSales()
 assert(ForeverRecipesDB.listDisplay.categories.right=="ahPrice","fresh install")
 for _,choice in ipairs({"cost","off","profit","bestProfit","futureMode",false}) do
@@ -144,13 +147,18 @@ start() finish()
 assert(records[key]==shared)
 assert(W.hasForeverRecipesBridge()==true,"the bridge check is independent of the market")
 faction="Alliance"
-for _,provider in ipairs({"Auctionator","AuctionMaster"}) do
+for _,provider in ipairs({"Auctionator","AuctionMaster","TSM_API"}) do
     _G[provider]={}
     assert(W.hasForeverRecipesBridge()==true,"a price provider must not block recipe selection")
     start() finish()
     _G[provider]=nil
     assert(records[key]==shared)
 end
+start()
+TSM_API={}
+finish()
+TSM_API=nil
+assert(records[key]==shared,"a new price provider takes precedence during a scan")
 start()
 C_AddOns.IsAddOnLoaded=function(name) return name=="ForeverRecipes" or name=="TradeSkillMaster",true end
 finish()
@@ -165,7 +173,7 @@ version="3.0.0"
 assert(W.hasForeverRecipesBridge()==false)
 start() finish()
 assert(records[key]==shared)
-version="2.12.5"
+version="2.13.0"
 local metadata=C_AddOns.GetAddOnMetadata
 C_AddOns.GetAddOnMetadata=function() error("addon metadata unavailable") end
 assert(W.hasForeverRecipesBridge()==false)
@@ -177,7 +185,7 @@ start()
 version="3.0.0"
 finish()
 assert(records[key]==shared,"version changed during scan")
-version="2.12.5"
+version="2.13.0"
 records[key]={unexpected=true}
 start() finish()
 assert(records[key].unexpected and W.price(herb)==600)
@@ -255,6 +263,10 @@ start() finish()
 local fresh=ForeverRecipesDB.auctionPrices["1:PvP:Alliance"]
 assert(fresh and fresh.market=="default" and fresh.prices[herb]==600 and fresh.older==nil)
 assert(ForeverRecipesDB.otherSetting=="untouched")
+-- The previous version still supports the same defaults and price export.
+version="2.12.5"
+W.preferRecipeSales()
+assert(ForeverRecipesDB.listDisplay.categories.right=="ahPrice")
 -- Replication supplies fractional unit prices. Round up only for the export.
 api.SendBrowseQuery=nil
 auctionRows={{herb,3,1000}}

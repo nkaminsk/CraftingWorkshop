@@ -19,6 +19,11 @@ assert(W.byID[1294289].scroll==274491,"Centaur Hoofwarmers has an observed vendo
 assert(W.source(W.byID[17632]):find("Dala Fairmaw"))
 assert(W.source(W.byID[1251744]):find("Badlands Reagent Run II"))
 assert(W.source(W.byID[24266]):find("Zul'Gurub"))
+local boots=W.byID[19435]
+assert(W.source(boots):find("Sacred Cloth"))
+W.db.sources[boots.id]="Profession trainer"
+assert(W.source(boots):find("Sacred Cloth") and W.source(boots):find("Meilosh"),
+    "a cached trainer hint must not hide the quest and recovery instructions")
 assert(not W.byProduct[266144],"quest-only water must not enter the auction planner")
 local function banner(ns,ours,theirs,item)
     assert(ns.byID[ours] and not ns.byID[theirs],"wrong faction recipe")

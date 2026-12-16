@@ -10,7 +10,7 @@ local function recipeID(info)
     return info.recipeID
 end
 
--- ForeverRecipes 2.12.5 can show an unlearned recipe over a different
+-- ForeverRecipes can show an unlearned recipe over a different
 -- native schematic. Its remembered list selection can also be stale after
 -- reagent navigation. Read the visible details, never the selection history.
 local function companionRecipe()
@@ -20,7 +20,7 @@ local function companionRecipe()
         or (fr.GatheringPanel and fr.GatheringPanel.Selected()) then return end
     local base=W.localProfession()
     if not base then return end
-    -- The preview is a direct child created lazily by this version. Its
+    -- The preview is a direct child created lazily by ForeverRecipes. Its
     -- parent survives changing professions and the same panel is reused.
     if not preview then
         for _,child in ipairs({page:GetChildren()}) do

@@ -16,13 +16,17 @@ local portraits={
     Workshop="INV_Misc_Book_09",
 }
 
+function UI.professionTexture(job)
+    return W.professionIcons[job] or "Interface\\Icons\\"..portraits[job]
+end
+
 function UI.portrait(view,job)
     if not frame or not frame:IsShown() or not view:IsVisible() then return end
     if not portraits[job] then
         job=W.defaultJob==W.myJobs and W.jobOptions[2] or W.defaultJob
         if not portraits[job] then job="Workshop" end
     end
-    local texture=W.professionIcons[job] or "Interface\\Icons\\"..portraits[job]
+    local texture=UI.professionTexture(job)
     W.portraitJob=job
     if W.portraitTexture==texture then return end
     W.portraitTexture=texture

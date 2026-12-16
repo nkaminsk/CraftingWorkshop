@@ -199,7 +199,8 @@ local function nearbyMaterials(recipe,shopping,selected)
     return byMap
 end
 
-function W.findSources(recipe,item,shopping)
+function W.findSources(recipe,item,shopping,zoneLookup)
+    local zoneName=zoneLookup or W.zoneName
     local rows = {}
     if W.supplyIndex[item] or W.db.shops[item] then rows=W.vendorSources(item) end
     if #rows==0 and W.vendors[item] then
@@ -211,8 +212,9 @@ function W.findSources(recipe,item,shopping)
         local others = nearbyMaterials(recipe,shopping,item)
         for i,spot in ipairs(W.spots[item]) do
             local names = others[spot.map] or {}
-            zones[i] = {map=spot.map,title=W.zoneName(spot.map),points=spot.points,kind="Zone",
-                detail=spot.bonus and ("Chance from "..spot.bonus) or spot.creature and ("Skinning  ·  "..spot.creature) or spot.method,
+            zones[i] = {map=spot.map,title=zoneName(spot.map),points=spot.points,kind="Zone",
+                method=spot.method,levels=spot.levels,note=spot.note,
+                detail=spot.bonus and ("Chance from "..spot.bonus) or spot.creature and ("Skinning  ·  "..spot.creature) or spot.note or spot.method,
                 bonus=spot.bonus,
                 creature=spot.creature,also=table.concat(names,", "),matches=#names,order=i}
         end
@@ -227,11 +229,16 @@ function W.findSources(recipe,item,shopping)
     end
     for _, drop in ipairs(W.drops[item] or {}) do
         local map,instance,points=drop[4],drop[5],drop[6]
-        local zone=map and W.zoneName(map)
-        if zone and not instance then zone=W.zoneLabel(zone,map) end
+        local zone=map and zoneName(map)
+        -- Gathering renders the live level range separately, on visible rows.
+        if zone and not instance and not zoneLookup then zone=W.zoneLabel(zone,map) end
         local place=instance and zone and (instance.."  ·  "..zone) or instance or zone or "Location unknown"
-        table.insert(rows,{title=drop[1],detail=place,kind="Mob",map=map,points=points,
+        table.insert(rows,{title=drop[1],detail=place,kind="Mob",map=map,points=points,instance=instance,
             rate=("Seen %d of %d"):format(drop[2],drop[3])})
+    end
+    for _,hint in ipairs(W.sourceHints[item] or {}) do
+        rows[#rows+1]={kind="Hint",group=hint.group,title=hint.title,detail=hint.detail,
+            map=hint.map,instance=hint.instance}
     end
     if #rows==0 then
         table.insert(rows, {title="No location on file",detail="Check a vendor or the Auction House.",kind="Market"})

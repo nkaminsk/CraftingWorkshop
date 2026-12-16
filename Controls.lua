@@ -58,7 +58,7 @@ local function rowTarget(entry)
     if type(entry)~="table" then return entry end
     if entry.category then return "category",entry.key,entry.collapsed end
     if entry.map then
-        return "map",entry.item or 0,entry.map,entry.kind or "",table.concat(entry.points or {},",")
+        return "map",entry.item or 0,entry.map,entry.kind or "",entry.title or "",table.concat(entry.points or {},",")
     end
     if entry.recipe then return "recipe",entry.recipe.id,entry.index or 0,entry.final or false end
     if entry.material then return "material",entry.material.item end

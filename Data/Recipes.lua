@@ -5750,7 +5750,7 @@ Workshop.recipes = {
     {id=18450, name="Wizardweave Turban", job="Tailoring", item=14130, yield=1, mats={{14048,6}, {11176,4}, {7910,1}, {14341,1}}, source="Drop - Eastern Plaguelands (Dark Caster)", scroll=14505, skill=260},
     {id=18453, name="Felcloth Shoulders", job="Tailoring", item=14112, yield=1, mats={{14048,7}, {14256,6}, {12662,4}, {8170,4}, {14341,2}}, source="World drop (level 55–62)", scroll=14508, skill=265},
     {id=22813, name="Gordok Ogre Suit", job="Tailoring", item=18258, yield=1, mats={{14048,2}, {8170,4}, {18240,1}, {14341,1}}, source="Profession trainer"},
-    {id=19435, name="Mooncloth Boots", job="Tailoring", item=15802, yield=1, mats={{14048,6}, {14342,4}, {7971,2}, {14341,1}}, source="Profession trainer", station="Spinning Wheel"},
+    {id=19435, name="Mooncloth Boots", job="Tailoring", item=15802, yield=1, mats={{14048,6}, {14342,4}, {7971,2}, {14341,1}}, source="Quest - Sacred Cloth. If missing, visit Meilosh at 241+ Tailoring.", preferCatalogSource=true, station="Spinning Wheel"},
     {id=18447, name="Mooncloth Vest", job="Tailoring", item=14138, yield=1, mats={{14048,6}, {14342,4}, {14341,1}}, source="World drop (level 52–61)", scroll=14501, skill=270, station="Spinning Wheel"},
     {id=22902, name="Mooncloth Robe", job="Tailoring", item=18486, yield=1, mats={{14048,6}, {14342,4}, {13926,2}, {14341,2}}, source="Drop - Dire Maul (Shen'dralar Provisioner) / Vendor (Shen'dralar Provisioner)", scroll=18487, skill=275, station="Spinning Wheel"},
     {id=18448, name="Mooncloth Shoulders", job="Tailoring", item=14139, yield=1, mats={{14048,5}, {14342,5}, {14341,1}}, source="World drop (level 50–61)", scroll=14507, skill=275, station="Spinning Wheel"},

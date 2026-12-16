@@ -17,6 +17,14 @@ for _, r in ipairs(W.recipes) do
     for _,m in ipairs(r.mats) do assert(W.names[m[1]] and m[2]>0) end
     if r.scroll then assert(W.names[r.scroll],"missing recipe scroll "..r.scroll) end
 end
+for _,pool in pairs(W.catalogExtras) do
+    for _,recipe in ipairs(pool) do
+        for _,mat in ipairs(recipe.mats) do
+            assert(W.names[mat[1]] and W.byReagent[mat[1]])
+            catalog[mat[1]]=true
+        end
+    end
+end
 for id, rows in pairs(W.spots) do
     catalog[id]=true
     assert(W.names[id])

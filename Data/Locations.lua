@@ -68,6 +68,17 @@ Workshop.zoneLevels = {
     [2521]="1-12",  [2548]="36-44", [2652]="38-45",
 }
 Workshop.spots = {
+    [251524]={
+        {map=1433, method="Fishing", note="Whimsyfin schools east of Lake Everstill", points={}},
+    },
+    [13890]={
+        {map=1423, method="Fishing", points={}},
+        {map=1430, method="Fishing", points={}},
+        {map=2482, method="Fishing", points={}},
+        {map=1444, method="Fishing", points={}},
+        {map=1452, method="Fishing", points={}},
+        {map=1451, method="Fishing", points={}},
+    },
     [765]={
         {map=1412, method="Herbalism 1", points={0.52, 0.849, 0.428, 0.795, 0.517, 0.485, 0.593, 0.766}},
         {map=2521, method="Herbalism 1", points={0.403, 0.536, 0.417, 0.433, 0.508, 0.635, 0.486, 0.762}},

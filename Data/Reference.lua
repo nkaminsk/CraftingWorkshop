@@ -1,12 +1,10 @@
 local _, W = ...
 -- Direct enchants have no saleable output. Keep them out of the crafting plan.
 -- Forever 1.60.1.71346, including reagent hotfixes.
-W.catalogNames = {
-    [10998]="Lesser Astral Essence",
-    [11138]="Small Glowing Shard",
-    [12735]="Frayed Abomination Stitching",
-    [13180]="Stratholme Holy Water",
-}
+W.names[10998]="Lesser Astral Essence"
+W.names[11138]="Small Glowing Shard"
+W.names[12735]="Frayed Abomination Stitching"
+W.names[13180]="Stratholme Holy Water"
 
 W.catalogCategories = {
     [2495]={id=2495, name="Chest Enchants", order=60},

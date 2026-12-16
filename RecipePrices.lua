@@ -1,13 +1,16 @@
 local _,W=...
 
--- ForeverRecipes 2.12.5 reads its fallback prices from an account-wide
+-- ForeverRecipes reads its fallback prices from an account-wide
 -- snapshot and invalidates its own crafting metrics when the AH closes.
 -- Keep the compatibility code here until a public provider API is available.
 local function supportedVersion()
     local present,loaded=C_AddOns.IsAddOnLoaded("ForeverRecipes")
     -- Forever distinguishes loading from loaded. Some clients return
     -- only one flag, so only an explicit second false means pending.
-    return present==true and loaded~=false and C_AddOns.GetAddOnMetadata("ForeverRecipes","Version")=="2.12.5"
+    if present~=true or loaded==false then return false end
+    -- Both the selection hooks and the saved price format are version-specific.
+    local version=C_AddOns.GetAddOnMetadata("ForeverRecipes","Version")
+    return version=="2.12.5" or version=="2.13.0" or version=="2.14.0"
 end
 
 function W.hasForeverRecipesBridge()
@@ -75,8 +78,8 @@ local function destination(house)
     if W.db.shareRecipes==false or type(ForeverRecipes)~="table" or house~=UnitFactionGroup("player") then return end
     -- Mirror the companion's scanner availability. Never write a backup
     -- snapshot when ForeverRecipes has selected another price provider.
-    if Auctionator or AuctionMaster or not W.hasForeverRecipesBridge()
-        or C_AddOns.IsAddOnLoaded("TradeSkillMaster") then return end
+    if Auctionator~=nil or AuctionMaster~=nil or TSM_API~=nil
+        or not W.hasForeverRecipesBridge() or C_AddOns.IsAddOnLoaded("TradeSkillMaster") then return end
     local region=(GetCurrentRegion and GetCurrentRegion()) or (GetCVar and GetCVar("portal"))
     if not positive(region) and not (type(region)=="string" and region~="") then return end
     local rate=GetAuctionHouseDepositRate and GetAuctionHouseDepositRate()

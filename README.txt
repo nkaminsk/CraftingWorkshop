@@ -1,4 +1,4 @@
-Crafting Workshop – Profit & Gathering 0.9.29
+Crafting Workshop – Profit & Gathering 0.9.30
 World of Warcraft Forever  ·  Interface 16001  ·  English
 
 Screenshot tour    https://nkaminsk.dev/crafting-workshop/
@@ -115,26 +115,49 @@ Locations and community drop samples cannot predict how much you will find.
 
 GATHERING
 
-Gathering starts with the gathering skills this character has learned.
-For Alchemy and Herbalism you see herbs. Learn Fishing to see fish too.
-For Leatherworking and Skinning you see leathers, hides and scraps.
+Gathering starts with the materials your professions use or collect,
+plus plan needs and manually tracked reagents. An alchemist can look
+up drops, fish, oils and vials alongside herbs. Select Herbalism to
+narrow the list to herbs and their chance drops. All restores the
+combined list.
+
+Choose Sort by > Profession for a compact view of all 12 professions.
+Your learned professions come first. Click a profession or choose one
+under Filter. Open a category to see its materials. Large herb groups
+split by gathering skill, and large groups of crafted inputs split by
+the profession that makes them. Mining includes ores and smelting inputs.
+
+Select All professions to go back. Search there to find a material
+across professions. An item used in several professions counts once
+in each, and shares one tracker entry. Choose Highest price or Name A-Z
+while viewing a profession to compare just its materials.
+
+In the default Plan needs first view, click a category heading to
+expand or collapse it. Collapse all shows just the headings and counts.
+Search includes folded categories. Clear the search to restore them.
+Try /cwork gather Heart of the Wild, then click a creature to open its
+map or Set waypoint to mark a reported location. For an intermediate
+such as Stonescale Oil, use View recipe to see its ingredients.
+
 With two primary gathering professions, opening Workshop takes you
 straight to Gathering with both skills selected. When no recipe in your
 professions uses a material, Also in these zones shows what else you
 can gather in the same areas. Click a material to see its locations.
 Miners can still plan smelting from Opportunities.
-Plan needs come first by default, followed by materials used in learned
-recipes. Sort by highest unit ask, lowest or highest skill, or name.
+Sort by highest unit ask, lowest or highest skill, or name to compare
+materials across categories in a single list.
 Workshop remembers your sort for this character. Unpriced materials
 and unknown skill requirements go last in their respective sorts.
 
-Use Filter to narrow the list to plan items, visible tracker items,
-chance drops or material groups for the current profession. For herbs
+Use Filter to narrow the list by crafting profession, plan needs,
+tracked items, creature drops or other sources. For herbs
 and mining, skill bands use the lowest reported skill among the sources
 matching your search. For bonus drops this is the host herb or vein.
 Fish and skinnable creatures have no fixed rank in this guide.
 Changing professions resets the material filter.
-Browse all shows 36 Herbalism, 24 Fishing, 37 Mining and 37 Skinning items.
+Browse all searches every profession and keeps your search text.
+Some items have several sources. A material appears once in the list.
+You can track it even if its source has yet to be confirmed.
 My skills returns to your list. Characters without a supported skill
 can still browse the full guide. Plan sources always remain available.
 
@@ -454,7 +477,7 @@ THE PROFESSIONS WINDOW
 
 Workshop and Track in plan sit together below the center of the crafting
 profession window. This leaves the right corner free for ProfPlanner.
-With ForeverRecipes 2.12.5, its list, filters and details stay in control.
+ForeverRecipes keeps its own list, filters and details.
 If you have no saved column preference, Workshop sets the account-wide
 Categories right column to AH price. Your profession-specific choices
 take precedence. To change a profession, use ForeverRecipes' Filter menu
@@ -499,15 +522,15 @@ Workshop runs on its own. TomTom can place waypoints. Auctionator can
 provide prices and share a full scan. Workshop Scan needs no other
 addon, account or external service.
 
-ForeverRecipes is optional and installed separately.
-The profession tracking button supports Blizzard and ForeverRecipes
-2.12.5. The separate Workshop window and tracker remain available.
+ForeverRecipes is optional and installed separately. The profession
+tracking button supports Blizzard's interface and ForeverRecipes 2.12.5,
+2.13.0 and 2.14.0. The separate Workshop window and tracker remain available.
 If you use ProfessionsForever, keep its replacement window turned off
 to see Blizzard's window. These controls are for your own crafting
 page. Linked and guild lists and the gamepad interface keep their
 native controls.
 
-With ForeverRecipes 2.12.5 enabled, run Workshop Scan at a faction
+With a supported version enabled, run Workshop Scan at a faction
 auctioneer. Look for "Shared with ForeverRecipes" in chat. Close the
 Auction House to refresh recipe estimates. One scan supplies both addons.
 ForeverRecipes applies its own fee, vendor and subcraft settings.
@@ -562,7 +585,7 @@ COMMANDS
 /cwork Dreamfoil           Search your crafting professions
 /cwork plan                Open the crafting plan
 /cwork steps               Show the crafting order
-/cwork gather              Browse gathering locations
+/cwork gather [query]      Find reagents by name, creature or zone
 /cwork vendor vial         Find sellers by material, name or zone
 /cwork fishing [query]     Find fish by name, oil or zone
 /cwork herbs [query]       Find herbs by name or zone
@@ -586,14 +609,15 @@ can still reuse a full listing response from WoW when the setting is off.
 
 COVERAGE AND TESTING
 
-The Forever planning catalog covers 1,924 recipes and 3,738 items across
+The Forever catalog covers 1,924 recipes and 3,742 items across
 Alchemy, Blacksmithing, Cooking, Enchanting, Engineering, First Aid,
 Leatherworking, Mining and Tailoring. One of the two Faction Banner
 recipes applies to each character. Recipes need usable item outputs and
 ingredient data. A catalog entry does not guarantee its source is open
 in the current phase. Professions also lists 170 direct enchants
-for reference. The Gathering guide covers 134 materials
-in 50 zones. Some sources are general hints.
+for reference. Gathering covers 519 distinct reagents, including
+36 Herbalism, 26 Fishing, 37 Mining and 37 Skinning materials.
+Some sources are general hints.
 
 The original addon code is open source under the MIT License. See LICENSE.
 The vendor records use CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/).
