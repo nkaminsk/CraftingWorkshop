@@ -4,7 +4,8 @@ local MAX_CRAFTS=9999
 
 W.jobs = {"All professions", "Alchemy", "Blacksmithing", "Cooking", "Enchanting",
           "Engineering", "First Aid", "Leatherworking", "Mining", "Tailoring"}
-W.filters = {"All recipes", "Learned", "Unlearned", "Profitable", "Known & profitable", "In bags"}
+W.filters = {"All recipes", "Learned", "Unlearned", "Profitable", "Known & profitable", "In bags",
+             "Bags + bank", "Buy missing"}
 
 -- Faction Banners have separate outputs. Filter before indexing so every
 -- view, including the planner, sees the same variant for this character.
@@ -714,7 +715,11 @@ function W.openRecipe(recipe,order,keepWorkshop)
     end)
 end
 
-function W.matches(recipe, filter, evaluate)
+function W.inventoryFilter(filter)
+    return filter=="Bags + bank" or filter=="Buy missing"
+end
+
+function W.matches(recipe, filter, evaluate, inventory)
     if filter == "All recipes" then return true end
     if filter == "Profitable" or filter=="Known & profitable" then
         if filter=="Known & profitable" and not W.learned(recipe) then return false end
@@ -727,6 +732,13 @@ function W.matches(recipe, filter, evaluate)
             if W.bagSupply(mat[1]) < mat[2] then return false end
         end
         return true
+    end
+    if W.inventoryFilter(filter) then
+        if not W.learned(recipe) then return false end
+        if not inventory then W.expireQuotes() end
+        if not W.cachedPrice(recipe.item) then return false end
+        local offer=W.inventoryOffer(recipe,inventory or {},filter=="Buy missing")
+        return offer~=nil,offer
     end
     return W.status(recipe) == filter
 end
@@ -750,14 +762,17 @@ function W.list(search, sortKey, ascending)
     -- Use a single consistent price snapshot for filtering and sorting.
     W.expireQuotes()
     local results = {}
+    local inventory=W.inventoryFilter(W.db.filter) and {}
     local mine = W.db.job==W.myJobs
     local pool = (mine or W.db.job == W.jobs[1]) and W.recipes or W.byJob[W.db.job]
     for _, r in ipairs(pool) do
-        if (not mine or W.visibleJob(r.job))
-            and W.matchesSearch(r,search)
-            and W.matches(r, W.db.filter, W.cachedEvaluation) then
-            local value = W.cachedEvaluation(r)
-            results[#results+1] = {recipe=r, value=value, sort=sortKey=="name" and r.name or value[sortKey]}
+        if (not mine or W.visibleJob(r.job)) and W.matchesSearch(r,search) then
+            local match,offer=W.matches(r,W.db.filter,W.cachedEvaluation,inventory)
+            if match then
+                local value=W.cachedEvaluation(r)
+                local sort=sortKey=="name" and r.name or offer and offer[sortKey] or value[sortKey]
+                results[#results+1]={recipe=r,value=value,offer=offer,sort=sort}
+            end
         end
     end
     table.sort(results, function(a,b)

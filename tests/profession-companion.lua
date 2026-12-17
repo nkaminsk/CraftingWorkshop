@@ -186,9 +186,10 @@ local function exercise(version,late,unsupported)
     assert(not next(W.db.plan) and not W.frame)
 end
 
-for _,version in ipairs({"2.12.5","2.13.0","2.14.0"}) do
+for _,version in ipairs({"2.12.5","2.13.0","2.14.0","2.15.0"}) do
     exercise(version,false)
     exercise(version,true)
 end
 exercise("2.14.1",false,true)
+exercise("2.15.1",true,true)
 print("Passed profession companion load order, visible selection, click and integration checks.")

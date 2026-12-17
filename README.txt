@@ -1,4 +1,4 @@
-Crafting Workshop – Profit & Gathering 0.9.30
+Crafting Workshop – Profit & Gathering 0.9.31
 World of Warcraft Forever  ·  Interface 16001  ·  English
 
 Screenshot tour    https://nkaminsk.dev/crafting-workshop/
@@ -51,6 +51,35 @@ Hover over an item icon for details.
 For long lists, drag the handle between the arrows. The arrows move
 one page at a time. Scrolling keeps the selected recipe or material.
 In bags checks the direct ingredients needed for one learned craft.
+
+Choose Bags + bank to see what you can make without spending more gold.
+Choose Buy missing to see recipes that use at least one material you own
+and need a purchase. Both filters include learned intermediate crafts.
+The detail panel lists purchases first, then bank withdrawals, materials
+in your bags and any parts to make. The Have column excludes finished
+items set aside for the plan. Hover over an icon for the inventory split.
+
+Both filters rank one craft at a time, across categories. Craft net assumes
+you sell everything that craft makes at the latest buyout, then subtracts
+auction fees and the cost to buy missing supplies. Sell mats estimates
+what you'd get after fees for selling only the owned ingredients that
+craft would consume, including vials. If you have four Dreamfoil and the
+recipe needs two, only two count. Hover over a material icon for its share.
+
+Better by shows which option pays more and the difference. For example,
+if crafting leaves you 7g 50s and selling your materials would bring 8g,
+Sell +50s means selling the materials earns you 50s more. Click Better by
+to put the biggest crafting gains first. Click again to see the biggest
+advantages of selling instead. A tie means the payouts are equal. A dash
+means an owned item lacks an auction price. Select the recipe to see which.
+
+Only learned recipes with positive Craft net and prices for the output
+and missing supplies appear. Check quantities at the auctioneer, especially
+when using browse estimates. Each row is an independent option using
+your bags and personal bank, even if the tracker is set to Bags only.
+Open the bank to refresh counts if needed. Add recipes to the plan to
+see how they share materials and how much you need for the whole batch.
+Switching back to a regular filter restores your category layout.
 
 Workshop opens with your character's crafting profession selected.
 For Alchemy and Herbalism, the picker starts on Alchemy. With multiple
@@ -524,7 +553,7 @@ addon, account or external service.
 
 ForeverRecipes is optional and installed separately. The profession
 tracking button supports Blizzard's interface and ForeverRecipes 2.12.5,
-2.13.0 and 2.14.0. The separate Workshop window and tracker remain available.
+2.13.0, 2.14.0 and 2.15.0. The Workshop window and tracker work independently.
 If you use ProfessionsForever, keep its replacement window turned off
 to see Blizzard's window. These controls are for your own crafting
 page. Linked and guild lists and the gamepad interface keep their
@@ -559,6 +588,9 @@ In replication mode, Workshop skips sold auctions and bids without a
 buyout, retains up to four price levels per item, and excludes identified
 own auctions from supply. Auctionator's replicate mode can hide the idle
 Workshop button. Use /cwork auctionator off to restore it.
+During Auctionator's summary scan, the button shows Workshop Busy.
+If Auctionator starts a summary scan while Workshop is fetching pages,
+Workshop stops and keeps prices from the pages it already read.
 
 The addon checks the auctioneer's faction. It recognizes factionless
 auctioneers in Stranglethorn Vale, Tanaris and Winterspring as Blackwater.

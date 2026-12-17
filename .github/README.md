@@ -16,6 +16,8 @@ Crafting Workshop is an open-source addon for WoW Forever. Rank recipes by estim
 
 Open each profession once, then click **Workshop Scan** at an auctioneer. Type `/cwork` to watch estimates update as prices arrive. If you stop early, Workshop keeps the prices it received. Finish a scan to refresh the whole market.
 
+**Craft or sell?** In **Opportunities**, choose **Bags + bank** to see what you can make now, or **Buy missing** to see what you could finish with a few purchases. **Better by** compares the proceeds from one craft with selling the materials it would use. For example, **Sell +50s** means you would keep 50 silver more by selling those materials after auction fees.
+
 **Is today's price unusual?** Hover over a recipe or material icon in Workshop to compare its latest asking price with the last 14 days. After two complete scans, a graph shows how prices moved. The low and high include the weekday and time. Gaps mark scans with no listing. Your character keeps separate histories for faction and Blackwater auctions.
 
 - **Opportunities** compares the sale value of every item a craft makes against the materials and auction cut. Hover over reagents in your bags to see auction prices. With chat open, Shift-click a Workshop item icon to insert its link.

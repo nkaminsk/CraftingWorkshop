@@ -87,7 +87,20 @@ local function scrollPayback(r,v)
     end
 end
 
-local function detailsTip(r, planned)
+local function comparisonText(offer,detail)
+    local delta=offer.advantage
+    if not delta then
+        return detail and ("No AH price for "..W.itemName(offer.unpriced)) or W.money(nil)
+    end
+    if delta==0 then return detail and "Crafting and selling materials earn the same" or "Tie" end
+    local craft=delta>0
+    local color=craft and "|cff60e684" or "|cffffbf66"
+    local action=craft and "Craft" or (detail and "Sell materials" or "Sell")
+    local amount=W.money(math.abs(delta),not detail)
+    return color..action..(detail and " for "..amount.." more" or " "..amount).."|r"
+end
+
+local function detailsTip(r, planned, offer)
     UI.itemTip(r.item)
     local v = planned or W.evaluate(r)
     GameTooltip:AddLine(" ")
@@ -115,6 +128,16 @@ local function detailsTip(r, planned)
     UI.pair("AH price each · "..W.quoteLabel(r.item,v.source), W.money(v.sell))
     UI.pair("Fee each ("..W.cut.."%)", W.money(v.fee))
     UI.pair("After fees each", W.money(v.net))
+    if offer then
+        if units>1 then UI.pair(("After fees for all %d"):format(units),W.money(v.totalNet)) end
+        UI.pair("Buy missing materials",W.money(offer.spend))
+        UI.pair("Craft net",W.money(offer.cash))
+        UI.pair("Sell owned materials",W.money(offer.resale))
+        UI.line(comparisonText(offer,true))
+        UI.line("Both totals deduct auction fees. Selling counts only the materials you own and would use.")
+        if offer.estimated then UI.line("Confirm quantities and prices at the auctioneer.") end
+        return
+    end
     for _, mat in ipairs(r.mats) do
         local route = v.inputs[mat[1]]
         local needed = mat[2]*v.crafts
@@ -315,13 +338,18 @@ local function closedGroups()
 end
 
 local function recipeRows()
-    local groups=W.db.byCategory
+    local groups=W.db.byCategory and not browse.ranked
     local results=browse.results
     local data=groups and W.categoryRows(results,closedGroups(),browse.revealID) or results
     browse.revealID=nil
     browse.group:SetText(groups and "Flat list" or "Categories")
+    browse.group:SetShown(not browse.ranked)
     browse.fold:SetShown(groups==true)
-    browse.hint:SetText(#results.." recipes  ·  |cffffcd64*|r Unlearned  ·  ? Unchecked")
+    browse.hint:SetSize(browse.ranked and 550 or 342,22)
+    local count=#results..(#results==1 and " recipe" or " recipes")
+    browse.hint:SetText(count.."  ·  "..(browse.ranked
+        and "Craft net deducts fees and purchases. Sell compares your materials after fees."
+        or "|cffffcd64*|r Unlearned  ·  ? Unchecked"))
     if groups then
         local open=false
         for _,entry in ipairs(data) do
@@ -335,7 +363,12 @@ local function recipeRows()
 end
 
 local function showRecipeRows(data)
-    browse.rows:set(data,"No matching recipes. Open your profession to check learned recipes, or change the filters.")
+    local empty="No matching recipes. Open your profession to check learned recipes, or change the filters."
+    if browse.ranked then
+        local what=W.db.filter=="Buy missing" and "some materials to buy" or "no purchases needed"
+        empty="No learned recipe with "..what.." and positive net gold. Check your bags and bank, open your profession and run Workshop Scan."
+    end
+    browse.rows:set(data,empty)
 end
 
 local function toggleGroup(entry)
@@ -378,7 +411,7 @@ local function makeRecipeRow(row)
     row.band=UI.background(row,0.45,0.32,0.13,0.4)
     row.category=cell(9,420,"LEFT","GameFontNormal")
     row.count=cell(433,89,"RIGHT","GameFontNormalSmall")
-    UI.iconTip(row,function(self) detailsTip(self.entry.recipe) end)
+    UI.iconTip(row,function(self) detailsTip(self.entry.recipe,nil,self.entry.offer) end)
     row:SetScript("OnClick",function(self)
         if self.entry.category then toggleGroup(self.entry)
         else selectRecipe(self.entry.recipe) end
@@ -422,15 +455,43 @@ local function paintRecipe(row, entry)
         row.title:ClearAllPoints()
         row.title:SetPoint("TOPLEFT",row,"TOPLEFT",36+inset,0)
     end
-    row.title:SetSize((not label and 234 or tonumber(label) and 210 or 188)-inset,recipeHeight)
+    row.title:SetSize((not label and 234 or tonumber(label) and 210 or 188)-inset-browse.compareSpace,recipeHeight)
     row.skill:SetShown(label~=nil)
     if label then row.skill:SetText(color..label.."|r") end
     local status=W.status(r)
     row.status:SetText(status=="Unlearned" and "|cffffcd64*|r" or status=="Unchecked" and "|cffaaaaaa?|r" or "")
-    UI.priceText(row.sell,W.money(v.totalSell))
-    UI.priceText(row.cost,W.money(v.materialCost))
-    UI.priceText(row.profit,UI.priceColor(v.totalProfit))
+    if entry.offer then
+        UI.priceText(row.sell,W.money(entry.offer.spend>0 and entry.offer.spend or v.totalSell))
+        UI.priceText(row.cost,comparisonText(entry.offer))
+        UI.priceText(row.profit,W.money(entry.offer.cash))
+    else
+        UI.priceText(row.sell,W.money(v.totalSell))
+        UI.priceText(row.cost,W.money(v.materialCost))
+        UI.priceText(row.profit,UI.priceColor(v.totalProfit))
+    end
     row.selection:SetShown(current == r)
+end
+
+local function inventoryTip(entry)
+    UI.itemTip(entry.item)
+    if entry.craft then
+        UI.pair("Craft first",entry.count.." × "..entry.craft.name)
+        UI.pair("Output",tostring(entry.output))
+        return
+    end
+    UI.pair("From stock and purchases",tostring(entry.used+entry.missing))
+    UI.pair("Bags",tostring(entry.bags))
+    UI.pair("Bank",entry.bank and tostring(entry.bank) or "Unknown")
+    if entry.used>0 then
+        UI.pair("Sell "..entry.used.." after fees",W.money(W.materialProceeds(entry.item,entry.used)))
+    end
+    if entry.reserved>0 then UI.pair("Reserved",tostring(entry.reserved)) end
+    if entry.withdraw>0 then UI.pair("Withdraw",tostring(entry.withdraw)) end
+    if entry.route then
+        UI.pair("Buy "..entry.missing.." · "..entry.route.origin,W.money(entry.route.total))
+        describeSupply(entry.route,entry.missing)
+    end
+    UI.line("Click to see sources.")
 end
 
 local function makeMaterial(row)
@@ -440,6 +501,7 @@ local function makeMaterial(row)
     row.price = UI.label(row,228,0,75,24,"GameFontHighlightSmall","","RIGHT")
     row.origin = UI.label(row,310,0,109,24,"GameFontNormalSmall")
     UI.iconTip(row,function(self)
+        if self.entry.item then return inventoryTip(self.entry) end
         local id, quantity = self.entry[1], self.entry[2]
         UI.itemTip(id)
         local route = W.evaluate(current).inputs[id]
@@ -454,17 +516,36 @@ local function makeMaterial(row)
         UI.line("Click for gathering locations and sources.")
     end)
     row:SetScript("OnClick",function(self)
-        local id = self.entry[1]
-        material = id
+        material = self.entry.item and W.trackingKey(self.entry) or self.entry[1]
         sources.rows.offset = 0
         W.refresh()
     end)
 end
 
+local function inventoryAction(entry)
+    if entry.craft then return "Craft ×"..entry.count end
+    if entry.missing==0 then
+        return entry.withdraw>0 and ("Withdraw "..entry.withdraw) or "In bags"
+    end
+    local source=entry.route.origin
+    if entry.withdraw>0 then source="Withdraw "..entry.withdraw
+    elseif source=="AH + vendor" then source="AH + NPC"
+    elseif source~="Vendor" then source="AH" end
+    return "Buy "..entry.missing.." · "..source
+end
+
 local function paintMaterial(row, mat)
-    local id = mat[1]
+    local id = mat.item or mat[1]
     UI.itemIcon(row.icon,id)
-    row.title:SetText((mat[2]>1 and mat[2].." × " or "")..W.itemName(id))
+    local need=mat[2] or (mat.craft and mat.missing or mat.used+mat.missing)
+    row.title:SetText((need>1 and need.." × " or "")..W.itemName(id))
+    row.selection:SetShown(material==(mat.item and W.trackingKey(mat) or id))
+    if mat.item then
+        row.stock:SetText(mat.craft and "" or W.goalColor(mat)..mat.available.."|r")
+        UI.priceText(row.price,mat.route and W.money(mat.route.total) or "")
+        UI.priceText(row.origin,inventoryAction(mat))
+        return
+    end
     local available,count=W.bagSupply(id)
     row.stock:SetText((available>=mat[2] and "|cff91df9a" or "|cffbac4ce")..count.."|r")
     local route = W.evaluate(current).inputs[id]
@@ -478,8 +559,7 @@ local function paintMaterial(row, mat)
     elseif W.drops[id] then source = "Mob drops"
     elseif W.byProduct[id] then source = "Recipe"
     else source = "Auction House" end
-    row.origin:SetText(source)
-    row.selection:SetShown(material==id)
+    UI.priceText(row.origin,source)
 end
 
 local function createDetails()
@@ -491,7 +571,7 @@ local function createDetails()
     end)
     title.icon = UI.icon(title,3,2,36)
     right.icon = title.icon
-    local portrait = UI.iconTip(title,function() detailsTip(current) end)
+    local portrait = UI.iconTip(title,function() detailsTip(current,nil,browse.offer) end)
     UI.guardClick(title,selectedRecipe,portrait)
     right.name = UI.label(title,47,0,394,21,"GameFontNormalLarge")
     right.status = UI.label(title,47,21,394,18,"GameFontHighlightSmall")
@@ -511,9 +591,9 @@ local function createDetails()
     right.roi = UI.label(summary,175,0,103,25,"GameFontHighlightSmall","","CENTER")
     right.net = UI.label(summary,280,0,157,25,"GameFontHighlightSmall","","RIGHT")
     UI.label(right,16,112,171,20,"GameFontNormalSmall","Reagent")
-    UI.label(right,188,112,48,20,"GameFontNormalSmall","In bags","RIGHT")
-    UI.label(right,241,112,74,20,"GameFontNormalSmall","Cost each","RIGHT")
-    UI.label(right,322,112,109,20,"GameFontNormalSmall","Where to get it")
+    right.stockLabel=UI.label(right,188,112,48,20,"GameFontNormalSmall","In bags","RIGHT")
+    right.costLabel=UI.label(right,241,112,74,20,"GameFontNormalSmall","Cost each","RIGHT")
+    right.actionLabel=UI.label(right,322,112,109,20,"GameFontNormalSmall","Where to get it")
     right.mats = UI.list(right,12,135,445,6,24,makeMaterial,paintMaterial)
     right.math = UI.place(CreateFrame("Frame",nil,right),12,282,444,21)
     right.mathText = UI.label(right.math,2,0,440,21,"GameFontNormalSmall")
@@ -526,6 +606,35 @@ local function createDetails()
     end,selectedRecipe)
 end
 
+local function drawInventory(right,r,v,offer)
+    local targets,steps,shopping=W.inventoryMaterials(r)
+    local rows=W.materialRows(targets,steps)
+    local selected,unknown
+    for _,entry in ipairs(rows) do
+        if W.trackingKey(entry)==material then selected=entry end
+        if not entry.craft and not entry.bank then unknown=true end
+    end
+    if not selected then
+        selected=rows[1]
+        material=selected and W.trackingKey(selected)
+        sources.rows.offset=0
+        right.mats.offset=0
+    end
+    local hint="Bags + bank  ·  One craft"
+    if unknown then hint=hint.."  ·  Some bank counts unavailable"
+    elseif W.db.tracker.bagsOnly then hint=hint.."  ·  Plan is set to bags only"
+    elseif offer.estimated then hint=hint.."  ·  Check AH supply"
+    elseif r.station or r.tools then hint=hint.."  ·  "..(r.station or r.tools) end
+    right.source:SetText(comparisonText(offer,true).."\n"..hint)
+    UI.priceText(right.profit,"Craft net  "..W.money(offer.cash))
+    UI.priceText(right.roi,"Buy  "..W.money(offer.spend))
+    UI.priceText(right.net,"Sell mats  "..W.money(offer.resale))
+    UI.priceText(right.mathText,"Sale  "..W.money(v.totalSell).."     After fees  "..W.money(v.totalNet)
+        .."     AH fee  "..W.money(v.fee*v.units))
+    right.mats:set(rows)
+    showSources(nil,selected and selected.item,selected and not selected.craft and selected or nil,shopping)
+end
+
 local function drawDetails()
     local right = browse.right
     right:SetShown(current ~= nil)
@@ -536,6 +645,15 @@ local function drawDetails()
     local status = W.status(r)
     right.status:SetText(r.job..(r.skill and " "..r.skill or "").."  ·  "..status..
         (v.yield>1 and ("  ·  |cffffd1001 craft makes "..v.yield.."|r") or ""))
+    right.stockLabel:SetText(browse.offer and "Have" or "In bags")
+    right.costLabel:SetText(browse.offer and "Buy cost" or "Cost each")
+    right.actionLabel:SetText(browse.offer and "Action" or "Where to get it")
+    right.payback:SetShown(status~="Learned")
+    right.held:SetShown(status=="Learned")
+    if status=="Learned" then right.held:SetText("In bags  "..W.bags(r.item)) end
+    right.add:SetEnabled((W.db.plan[r.id] or 0)<9999)
+    right.open:SetEnabled(not W.browseOnly(r) and not InCombatLockdown())
+    if browse.offer then return drawInventory(right,r,v,browse.offer) end
     local caption = W.source(r)
     if status=="Learned" then
         caption = r.station or r.tools
@@ -560,11 +678,6 @@ local function drawDetails()
         info=crafts and ("Scroll pays back in "..crafts.." crafts") or "Scroll  "..W.money(W.cost(r.scroll).price)
     elseif v.sell then info = W.quoteLabel(r.item,v.source) end
     UI.priceText(right.payback,info)
-    right.payback:SetShown(status~="Learned")
-    right.held:SetShown(status=="Learned")
-    if status=="Learned" then right.held:SetText("In bags  "..W.bags(r.item)) end
-    right.add:SetEnabled((W.db.plan[r.id] or 0)<9999)
-    right.open:SetEnabled(not W.browseOnly(r) and not InCombatLockdown())
     showSources(r,material)
 end
 
@@ -621,14 +734,54 @@ local function createBrowse()
     createDetails()
 end
 
+local function column(key)
+    if browse.ranked then
+        if key=="totalProfit" then return "cash","Craft net" end
+        if key=="materialCost" then return "advantage","Better by" end
+        if key=="totalSell" and W.db.filter=="Buy missing" then return "spend","Buy cost" end
+    end
+    return key,headers[key].name
+end
+
+-- Give the winner label room alongside the coins. Only move columns
+-- when entering or leaving the two inventory filters.
+local function layoutRecipeColumns(ranked)
+    local extra=ranked and 32 or 0
+    browse.compareSpace=extra
+    local function header(key,x,width)
+        local label=headers[key].label
+        UI.place(label:GetParent(),x,5,width,23)
+        label:SetSize(width,23)
+    end
+    header("name",10,210-extra)
+    UI.place(browse.skillHeader,222-extra,5,58,23)
+    header("totalSell",279-extra,88)
+    header("materialCost",369-extra,82+extra)
+    for _,row in ipairs(browse.rows.rows) do
+        UI.place(row.skill,224-extra,0,47,recipeHeight)
+        UI.place(row.sell,274-extra,0,84,recipeHeight)
+        UI.place(row.cost,360-extra,0,82+extra,recipeHeight)
+    end
+end
+
 local function drawBrowse()
     browse.skillHeader:SetShown(W.showSkillUps())
     local menuKey=table.concat(W.jobOptions,"/").."/"..W.db.job
     if browse.menuKey~=menuKey then browse.jobs:GenerateMenu() end
     browse.menuKey=menuKey
     local query=browse.search:GetText():lower()
-    browse.results = W.list(query,sortKey,ascending)
+    local ranked=W.inventoryFilter(W.db.filter)
+    if browse.ranked~=ranked then layoutRecipeColumns(ranked) end
+    if browse.filter~=W.db.filter and (ranked or browse.ranked) then
+        sortKey,ascending="totalProfit",false
+        browse.pickFirst=not browse.revealID
+        browse.right.mats.offset=0
+        clearMaterial()
+    end
+    browse.filter,browse.ranked=W.db.filter,ranked
+    browse.results = W.list(query,column(sortKey),ascending)
     local data = recipeRows()
+    local groups=W.db.byCategory and not ranked
     local recipe = not browse.pickFirst and W.byID[W.db.selected] or nil
     local found
     -- An exact recipe search should not select a craft in an earlier
@@ -638,7 +791,7 @@ local function drawBrowse()
             local r=entry.recipe
             if r and (r.name:lower()==query or tostring(r.item)==query) then
                 recipe,found=r,i
-                browse.rows.offset=math.max(0,i-(W.db.byCategory and 2 or 1))
+                browse.rows.offset=math.max(0,i-(groups and 2 or 1))
                 break
             end
         end
@@ -654,7 +807,7 @@ local function drawBrowse()
             if entry.recipe then first=entry break end
         end
         local hidden=false
-        if recipe and W.db.byCategory then
+        if recipe and groups then
             for _,entry in ipairs(browse.results) do
                 if entry.recipe==recipe then hidden=true break end
             end
@@ -664,7 +817,7 @@ local function drawBrowse()
             browse.rows.offset = 0
         end
     elseif not current or current.job~=recipe.job then
-        browse.rows.offset = math.max(0,found-(W.db.byCategory and 2 or #browse.rows.rows))
+        browse.rows.offset = math.max(0,found-(groups and 2 or #browse.rows.rows))
     end
     if recipe ~= current then
         W.pendingRecipe=nil
@@ -672,10 +825,11 @@ local function drawBrowse()
         clearMaterial()
         browse.right.mats.offset=0
     end
+    browse.offer=ranked and current and data[found or 1].offer or nil
     if current then
         W.db.selected=current.id
         if material and material==current.scroll and W.learned(current) then clearMaterial() end
-        if not material then
+        if not material and not ranked then
             for _, mat in ipairs(current.mats) do
                 local first = W.spots[mat[1]] and W.spots[mat[1]][1]
                 if first and first.method:match("^Herbalism") then material=mat[1] break end
@@ -685,7 +839,8 @@ local function drawBrowse()
     end
     local arrow=" |TInterface\\Buttons\\UI-ScrollBar-Scroll"..(ascending and "Up" or "Down").."Button-Up:13:13:0:0:32:32:6:26:8:24|t"
     for key, field in pairs(headers) do
-        UI.priceText(field.label,field.name .. (key==sortKey and arrow or ""))
+        local _,name=column(key)
+        UI.priceText(field.label,name .. (key==sortKey and arrow or ""))
     end
     showRecipeRows(data)
     UI.portrait(browse,current and current.job or W.db.job)

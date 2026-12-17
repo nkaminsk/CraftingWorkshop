@@ -351,4 +351,43 @@ W.scan()
 eq(queries,pendingSearch,"a replication can also interrupt a pending first page")
 first({row(herb,1)},true)
 eq(writes,4,"the interrupted browse cannot replace the market")
+
+-- Auctionator queues its first query and keeps the browse buffer through
+-- all later pages, even with its price integration disabled in Workshop.
+local incremental={doingFullScan=true}
+Auctionator={State={IncrementalScanFrameRef=incremental}}
+W.db.useAuctionator=false
+local button=AuctionHouseFrame.children[1]
+local saved=W.price(herb)
+pendingSearch=queries
+W.scan()
+eq(queries,pendingSearch,"do not race Auctionator's queued query")
+api.SendBrowseQuery({searchString="",sorts={}})
+first({row(herb,41)},false)
+advance(46)
+button.scripts.OnUpdate(button,1)
+eq(button.enabled,false,"the first page and request timeout do not release Auctionator's scan")
+W.scan()
+eq(queries,pendingSearch+1,"do not replace Auctionator's search between pages")
+append({row(fire,42)},true)
+eq(W.price(herb),saved,"Auctionator's browse pages are not Workshop quotes")
+incremental.doingFullScan=false
+button.scripts.OnUpdate(button,1)
+eq(button.enabled,true,"return the scan button when Auctionator releases the buffer")
+
+-- An automatic scan can start after ours, before the new query's
+-- secure post-hook. Do not price an ambiguous response as our own.
+start()
+first({row(herb,2500)},false)
+advance(1)
+incremental.doingFullScan=true
+append({row(herb,5)},true)
+eq(W.busy(),false,"yield to an incoming Auctionator scan")
+eq(writes,4,"no snapshot from overlapping scans")
+eq(W.price(herb),2500,"keep only the valid Workshop page")
+incremental.doingFullScan=false
+start()
+first({row(herb,2600)},true)
+eq(writes,5,"a new Workshop scan can complete after Auctionator")
+eq(W.price(herb),2600,"normal pricing resumes")
 print("Passed "..checks.." paged auction browse assertions.")

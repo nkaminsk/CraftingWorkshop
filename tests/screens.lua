@@ -111,7 +111,7 @@ local function recipes(prefix)
     end
     selectRecipe(17574)
     local filter=find("All recipes","DropdownButton")
-    for _,name in ipairs({"Unlearned","Known & profitable","All recipes"}) do
+    for _,name in ipairs({"Unlearned","Known & profitable","Bags + bank","Buy missing","All recipes"}) do
         filter.options[name]()
         filter:GenerateMenu()
         put(prefix..name)

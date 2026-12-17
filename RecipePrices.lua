@@ -10,7 +10,7 @@ local function supportedVersion()
     if present~=true or loaded==false then return false end
     -- Both the selection hooks and the saved price format are version-specific.
     local version=C_AddOns.GetAddOnMetadata("ForeverRecipes","Version")
-    return version=="2.12.5" or version=="2.13.0" or version=="2.14.0"
+    return version=="2.12.5" or version=="2.13.0" or version=="2.14.0" or version=="2.15.0"
 end
 
 function W.hasForeverRecipesBridge()

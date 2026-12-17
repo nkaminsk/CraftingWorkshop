@@ -35,6 +35,8 @@ assert(ForeverRecipesDB==nil,"don't change an unknown schema")
 version="2.13.0"
 assert(W.hasForeverRecipesBridge())
 version="2.14.0"
+assert(W.hasForeverRecipesBridge())
+version="2.15.0"
 assert(W.hasForeverRecipesBridge(),"installed companion version")
 W.preferRecipeSales()
 assert(ForeverRecipesDB.listDisplay.categories.right=="ahPrice","fresh install")

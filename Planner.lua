@@ -30,7 +30,7 @@ end
 
 -- A bank-inclusive count already contains the bags. Never add it to the
 -- carried count or reuse a saved bank estimate after moving items.
-function W.planStock(id)
+function W.planStock(id,includeBank)
     local bags = W.readBagCount(id)
     local ok,total = pcall(C_Item.GetItemCount,id,true,false,true,false)
     local bank
@@ -39,7 +39,7 @@ function W.planStock(id)
         bank=total-bags
     end
     bags=bags or 0
-    local have = bags + (not W.db.tracker.bagsOnly and bank or 0)
+    local have = bags + ((includeBank or not W.db.tracker.bagsOnly) and bank or 0)
     -- A finished item from the queue is set aside until the plan ends.
     -- Only the remaining units can supply other recipes.
     local reserved = min(have,W.db.reserved[id] or 0)
@@ -254,9 +254,8 @@ end
 -- Keep purchases and leftover units local to one quote or one queue. Each
 -- alternative recipe is tried against the current balances, then rolled
 -- back. Only the selected path reserves stock and creates work orders.
-local function allocator(useBags,routes)
+local function allocator(inventory,routes,includeBank)
     local stock, value, bought, trail, path = {}, {}, {}, {}, {}
-    local inventory = useBags and {}
     local consume,protected,remaining,competing
 
     local function apply(step, scale)
@@ -297,7 +296,7 @@ local function allocator(useBags,routes)
         local mark, cost = #trail, 0
         local output = W.yield(recipe)*times
         for _,mat in ipairs(allocationOrder(recipe)) do
-            local part = consume(mat[1],mat[2]*times)
+            local part = consume(mat[1],mat[2]*times,true)
             if not part.total then undo(mark,false) return end
             cost = cost+part.total
             if ceiling and cost>=ceiling*output then undo(mark,false) return end
@@ -327,10 +326,10 @@ local function allocator(useBags,routes)
         return size
     end
 
-    consume = function(id, quantity)
+    consume = function(id, quantity, trial)
         if path[id] then return {origin="Check inputs",shortage=true} end
         if stock[id]==nil then
-            if inventory then inventory[id]=inventory[id] or W.planStock(id) end
+            if inventory then inventory[id]=inventory[id] or W.planStock(id,includeBank) end
             stock[id],value[id] = inventory and inventory[id].available or 0,0
         end
         local available=stock[id]
@@ -375,8 +374,17 @@ local function allocator(useBags,routes)
                         -- If there is only one way to fill the rest, request
                         -- all batches together. This avoids simulating thousands
                         -- of partial batches when nested recipes have odd yields.
-                        local batches = not price and #options==1 and not bulkFailed and ceil(left/W.yield(recipe)) or 1
-                        local unit,actions = quoteCraft(recipe,price,batches)
+                        local output=W.yield(recipe)
+                        local batches = not price and #options==1 and not bulkFailed and ceil(left/output) or 1
+                        local ceiling=price
+                        -- Buying just the last one or two units can cost less
+                        -- than paying for a full batch and keeping its spares.
+                        -- Keep per-unit comparisons for margins and shared parts.
+                        if inventory and price and not best and not trial and not remaining
+                            and left<output and supply>=left then
+                            ceiling=price*left/output
+                        end
+                        local unit,actions = quoteCraft(recipe,ceiling,batches)
                         if not unit and batches>1 then
                             -- Work through the available supply without
                             -- retrying the entire shortage after each batch.
@@ -531,7 +539,119 @@ local function allocator(useBags,routes)
         path[product]=nil
         return result
     end
-    return allocate,finish,inventory
+    return allocate,finish,trail
+end
+
+local function allocateInputs(recipe,count,consume)
+    for _,mat in ipairs(allocationOrder(recipe)) do consume(mat[1],mat[2]*count,recipe.item) end
+end
+
+-- Compare one craft at a time. Reuse only the read-only stock snapshot
+-- across alternatives. Each allocator keeps its own balances and purchases.
+local function oneCraft(recipe,inventory)
+    local routes,order
+    if W.db.makeIntermediates then routes,order=learnedRoutes({recipe}) end
+    local consume,finish,trail=allocator(inventory,routes,true)
+    allocateInputs(recipe,1,consume)
+    return trail,finish,order
+end
+
+-- A shallow auction book can leave a whole chain of conversions short
+-- (scraps to Light Leather through Rugged Leather). Bound the supply of
+-- each item once per list before trying detailed routes. Shared inputs
+-- can only lower the bound. Leave cycles to the allocator.
+local function maxSupply(id,inventory,allowPurchases)
+    local item=inventory[id] or W.planStock(id,true)
+    inventory[id]=item
+    if item.limit then return item.limit end
+    item.limit=unlimited
+    local listed=0
+    if allowPurchases then
+        local price,_,amount=purchase(id,0)
+        if price then
+            -- Only an actual auction book limits the quantity. A vendor
+            -- can cover the balance after any cheaper listings run out.
+            if amount==unlimited or W.vendorPrice(id) then return unlimited end
+            local book=W.market.books[id]
+            for i=2,#book,2 do listed=listed+book[i] end
+        end
+    end
+    local total=item.available+listed
+    for _,recipe in ipairs(W.byProduct[id] or {}) do
+        if W.learned(recipe) then
+            local crafts=unlimited
+            for _,mat in ipairs(recipe.mats) do
+                crafts=min(crafts,floor(maxSupply(mat[1],inventory,allowPurchases)/mat[2]))
+                if crafts==0 then break end
+            end
+            total=total+crafts*W.yield(recipe)
+        end
+    end
+    item.limit=total
+    return total
+end
+
+local function auctionFee(price)
+    return floor(price*W.cut/100)
+end
+
+-- Value only what the character could list instead of crafting. A vendor
+-- price or a cheaper recipe is a purchase option, never an auction bid.
+function W.materialProceeds(id,count)
+    local price=W.cachedPrice(id)
+    if price then return (price-auctionFee(price))*count end
+end
+
+function W.inventoryOffer(recipe,inventory,allowPurchases)
+    for _,mat in ipairs(recipe.mats) do
+        if maxSupply(mat[1],inventory,allowPurchases)<mat[2] then return end
+    end
+    local trail=oneCraft(recipe,inventory)
+    local spend,used,estimated=0,{},false
+    -- Like finish(), cap consumed stock at the original available count.
+    -- The trail can also spend newly crafted spares on later steps.
+    for _,step in ipairs(trail) do
+        if step.kind=="missing" then return end
+        if step.kind=="stock" then
+            local available=inventory[step.id].available
+            if available>0 then used[step.id]=min(available,(used[step.id] or 0)+step.count) end
+        elseif step.kind=="buy" then
+            spend=spend+step.count*step.price
+            if step.source==W.browseSource or step.source=="Auctionator" then estimated=true end
+        end
+    end
+    if not next(used) or (spend>0)~=allowPurchases then return end
+    local cash=W.cachedEvaluation(recipe).totalNet-spend
+    if cash<1e-8 then return end
+    local offer={cash=cash,spend=spend,estimated=estimated}
+    local resale=0
+    for id,count in pairs(used) do
+        local net=W.materialProceeds(id,count)
+        if not net then
+            offer.unpriced=id
+            return offer
+        end
+        resale=resale+net
+    end
+    offer.resale=resale
+    offer.advantage=math.abs(cash-resale)<1e-8 and 0 or cash-resale
+    return offer
+end
+
+-- Only the selected recipe needs the full shopping list and craft order.
+-- finish updates the targets, so it must have a private inventory.
+function W.inventoryMaterials(recipe)
+    local _,finish,order=oneCraft(recipe,{})
+    local shopping,_,targets,steps=finish(order)
+    local function priority(t)
+        return t.missing>0 and 1 or t.withdraw>0 and 2 or 3
+    end
+    table.sort(targets,function(a,b)
+        if priority(a)~=priority(b) then return priority(a)<priority(b) end
+        if W.itemName(a.item)==W.itemName(b.item) then return a.item<b.item end
+        return W.itemName(a.item)<W.itemName(b.item)
+    end)
+    return targets,steps,shopping
 end
 
 function W.forAmount(id, needed)
@@ -575,7 +695,7 @@ local function priceRecipe(recipe,count,consume,inputs)
     if price then
         -- The AH quote and cut apply to one finished item. Scale those
         -- amounts by the output, never the materials already costed above.
-        result.fee = floor(price*W.cut/100)
+        result.fee = auctionFee(price)
         result.net = price-result.fee
         result.totalSell = price*units
         result.totalNet = result.net*units
@@ -727,7 +847,8 @@ function W.plan(withMargins,plan)
     table.sort(queue,function(a,b) return a.id<b.id end)
     local routes,routeOrder
     if W.db.makeIntermediates then routes,routeOrder=learnedRoutes(queue) end
-    local consume,finish,inventory = allocator(true,routes)
+    local inventory={}
+    local consume,finish = allocator(inventory,routes)
     local replacement = withMargins and allocator(false)
     local groups,byItem,direct,quotes
     if #queue>1 and (replacement or not routes) then
@@ -738,9 +859,7 @@ function W.plan(withMargins,plan)
     for _,recipe in ipairs(queue) do
         local count = plan[recipe.id]
         if replacement then estimates[recipe.id] = priceRecipe(recipe,count,replacement,quotes and quotes[recipe]) end
-        if routes or not groups then
-            for _,mat in ipairs(allocationOrder(recipe)) do consume(mat[1],mat[2]*count,recipe.item) end
-        end
+        if routes or not groups then allocateInputs(recipe,count,consume) end
     end
     local shopping,crafts,targets,steps = finish(routeOrder)
     return queue,shopping,crafts,estimates,targets,steps

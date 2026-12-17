@@ -109,9 +109,21 @@ local function auctionMarket()
     if ok then return house end
 end
 
+-- Auctionator owns the shared browse results from the moment it queues
+-- a summary scan until its last page, even if price imports are off.
+local function auctionatorBrowsing()
+    local state=type(Auctionator)=="table" and Auctionator.State
+    local frame=type(state)=="table" and state.IncrementalScanFrameRef
+    return type(frame)=="table" and frame.doingFullScan==true
+end
+
 local function blocked(api)
-    if not canBrowse(api) and not canRead(api) then return "Unavailable","Full scans are unavailable in this client." end
-    if otherBrowses>0 and GetTime()<otherDeadline and canBrowse(api) then
+    local browse=canBrowse(api)
+    if not browse and not canRead(api) then return "Unavailable","Full scans are unavailable in this client." end
+    if browse and auctionatorBrowsing() then
+        return "Busy","Auctionator is scanning. If it stalls, reopen the Auction House."
+    end
+    if browse and otherBrowses>0 and GetTime()<otherDeadline then
         return "Busy","Another auction search is still in progress."
     end
     if api.IsThrottledMessageSystemReady then
@@ -574,6 +586,8 @@ function W.receiveBrowse(event,added)
         return
     end
     if event=="AUCTION_HOUSE_BROWSE_FAILURE" then failed("The Auction House rejected this search.") return end
+    -- An automatic scan can queue before we observe its first query.
+    if auctionatorBrowsing() then failed("Auctionator started a scan.") return end
     -- A new first page replaces the cumulative results, including during
     -- the delay between requests when an external search hook was missed.
     if event=="AUCTION_HOUSE_BROWSE_RESULTS_UPDATED" and task.pages>0 then

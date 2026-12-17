@@ -55,4 +55,19 @@ value,buy,made=plan(nil,{1,cheap})
 assert(not value.cost and made[part].times==split)
 assert(buy[4625].count==cheap and buy[18984].count==n-split)
 assert(not buy[18984].route.price)
+
+-- A leatherworker with shallow auctions can exhaust five successive
+-- conversions. Rule out impossible quantities before pricing each route.
+W.db.known={}
+for _,r in ipairs(W.byJob.Leatherworking) do W.db.known[r.id]=true end
+bags={}
+for _,id in ipairs({8170,4304,4234,2319,2318,2934}) do
+    W.saveCheck(id,{100,1,200,3})
+    bags[id]=1
+end
+local crown=W.byID[1255016]
+W.saveCheck(crown.item,{50000,2})
+reads=0
+assert(not W.matches(crown,"Buy missing"),"cannot supply the required 20 Rugged Leather")
+assert(reads<200,"repeated partial purchases inside failed conversion trials: "..reads)
 print("Passed bounded nested planning, price changes and partial supply.")

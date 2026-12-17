@@ -1,3 +1,18 @@
+Crafting Workshop 0.9.31
+Changes from 0.9.30
+
+• Choose Bags + bank or Buy missing in Opportunities to rank learned
+  recipes by the gold left after auction fees and new purchases.
+• Better by shows whether crafting or selling your materials pays more
+  after auction fees, and by how much. Click the heading to sort.
+• See how much to buy, withdraw or craft for one complete craft.
+• When a craft produces spare parts, Compare costs can buy just the
+  units needed if that costs less than making a full batch.
+• Restore Track in plan and faction scan sharing with ForeverRecipes
+  2.15.0. Default its Categories column to the AH price when unset.
+• Keep Workshop Scan from interrupting an Auctionator summary scan,
+  including while the first query is queued and between pages.
+
 Crafting Workshop 0.9.30
 Changes from 0.9.29
 
