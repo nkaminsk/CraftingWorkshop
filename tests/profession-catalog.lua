@@ -461,6 +461,9 @@ assert(row.Count:IsShown() and row.Label:GetWidth()+row.sale:GetStringWidth()+ro
     +row.Label.anchorArgs[4]<row:GetWidth())
 row.craftCount=nil
 advance(86401)
+assert(row.sale:IsShown() and row.sale:GetText():find("~",1,true) and row.sale:GetText():find("99999999c",1,true),
+    "mark yesterday's ask as an estimate even with Workshop closed")
+advance(13*86400)
 assert(not row.sale:IsShown(),"hidden Workshop must not leave stale prices on screen")
 choose("All")
 search("")

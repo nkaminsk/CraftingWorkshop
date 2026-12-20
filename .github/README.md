@@ -16,7 +16,7 @@ Crafting Workshop is an open-source addon for WoW Forever. Rank recipes by estim
 
 Open each profession once, then click **Workshop Scan** at an auctioneer. Type `/cwork` to watch estimates update as prices arrive. If you stop early, Workshop keeps the prices it received. Finish a scan to refresh the whole market.
 
-**Craft or sell?** In **Opportunities**, choose **Bags + bank** to see what you can make now, or **Buy missing** to see what you could finish with a few purchases. **Better by** compares the proceeds from one craft with selling the materials it would use. For example, **Sell +50s** means you would keep 50 silver more by selling those materials after auction fees.
+**Craft or sell?** In **Opportunities**, choose **Bags + bank** to see what you can make now. **Buy missing** compares finishing one craft with selling the materials you own. The higher payout appears under **Net gold**. If selling wins, select the reagent to see the quantities and after-fee payouts. **Sell +50s** means selling those materials would leave you with 50 silver more. Workshop recalculates as your inventory changes.
 
 **Is today's price unusual?** Hover over a recipe or material icon in Workshop to compare its latest asking price with the last 14 days. After two complete scans, a graph shows how prices moved. The low and high include the weekday and time. Gaps mark scans with no listing. Your character keeps separate histories for faction and Blackwater auctions.
 
@@ -28,7 +28,7 @@ In **Professions**, select a recipe and click **Track in plan**. Workshop can sh
 
 Workshop works on its own. If installed, ForeverRecipes manages the profession list, TomTom handles waypoints and Auctionator can supply faction auction prices when Workshop has no recent scan.
 
-Auction data is a snapshot. Check available quantities and current prices before spending gold. See the [guide](https://github.com/nkaminsk/CraftingWorkshop/blob/main/README.txt) for setup and limits.
+Workshop uses saved auction prices for up to 14 days. An amber age means the scan is at least 24 hours old. Check available quantities and current prices before spending gold. See the [guide](https://github.com/nkaminsk/CraftingWorkshop/blob/main/README.txt) for setup and limits.
 
 ## Feedback and testing
 

@@ -1,5 +1,4 @@
--- Keep missing prices unknown. Only a usable optional provider can price
--- an expired faction scan, and it must never overwrite scan history.
+-- A valid provider can supersede a day-old quote without replacing history.
 -- A separate auction addon may still be installed, with prices of its
 -- own. Its saved buyouts must not become Workshop prices.
 local unrelatedReads=0
@@ -34,16 +33,20 @@ assert(W.price(output)==125000 and not W.price(salt))
 assert(not W.forAmount(hide,2).total and not next(calls))
 advance(86401)
 assert(W.price(output)==122222 and W.lastScanAsk(output)==125000)
+assert(not W.quoteLabel(output,"Auctionator"):find("old"),"provider prices do not inherit scan age")
 assert(W.evaluate(recipe).totalProfit==12124)
 for _,invalid in ipairs({false,0,-3,math.huge,0/0,1e15,"9g"}) do
     prices[output]=invalid
     W.invalidate()
     calls={}
-    assert(not W.price(output) and not W.evaluate(recipe).totalProfit)
+    assert(W.price(output)==125000 and W.evaluate(recipe).totalProfit==17402,
+        "a broken provider should leave the saved estimate available")
     assert(calls[output]==1,"cache misses too")
 end
 Auctionator=nil
 W.invalidate()
+assert(W.price(output)==125000 and not W.evaluate(recipe).totalProfit,"missing salt remains unknown")
+advance(13*86400)
 assert(not W.price(output) and not W.evaluate(recipe).totalProfit)
 assert(W.lastScanAsk(output)==125000,"expired asks stay available as history only")
 assert(unrelatedReads==0)

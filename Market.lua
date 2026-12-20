@@ -299,10 +299,24 @@ function W.saveBrowsePage(house,prices)
     W.invalidate(prices)
 end
 
+local function ageWarning(age)
+    if age<DAY or age>=W.scanWindow then return end
+    local elapsed=age<2*DAY and floor(age/3600).."h" or floor(age/DAY).."d "..floor(age%DAY/3600).."h"
+    return "|cffffbf66"..elapsed.." old|r"
+end
+
 function W.priceStatus(compact)
+    local now=W.now()
     local stamp = W.lastPartial or W.lastCheck or W.market.stamp
-    if stamp and W.now()-stamp<DAY then
-        local age = math.max(0,W.now()-stamp)
+    if stamp and now-stamp<W.scanWindow then
+        local age = math.max(0,now-stamp)
+        local oldest=W.oldestScan and ageWarning(now-W.oldestScan)
+        if oldest then
+            local source=W.lastPartial and "Partial scan" or "Saved estimates"
+            if W.lastPartial or W.lastCheck then oldest="up to "..oldest end
+            local provider=W.canUseAuctionator() and "  ·  Auctionator" or ""
+            return source.."  ·  "..oldest..provider
+        end
         local elapsed = age<60 and "just now" or floor(age/60).." min ago"
         if age>=3600 then elapsed=floor(age/3600).." hr ago" end
         local source = W.market.shared and "Shared scan" or "Full scan"
@@ -340,6 +354,12 @@ function W.quoteTime(id)
     return W.market.partial[id] or W.market.checked[id] or W.market.stamp
 end
 
+function W.quoteAge(id,source)
+    if source=="Auctionator" then return end
+    local stamp=W.quoteTime(id)
+    if stamp then return ageWarning(W.now()-stamp) end
+end
+
 -- A change to ore affects bars and everything made with those bars.
 -- Visit each product once, including cycles in alchemy transmutes.
 local function unaffectedValues(changed)
@@ -370,21 +390,26 @@ function W.invalidate(changed)
         W.fallbackReadAt=nil
     end
     W.costs,W.batchValues={},{}
-    W.scanExpiry = nil
-    local function track(stamp)
-        if stamp and stamp+DAY>now then W.scanExpiry=math.min(W.scanExpiry or math.huge,stamp+DAY) end
+    -- Refresh labels and provider priority after a day, then retire the
+    -- estimate with its scan. Each partial page keeps its own timestamp.
+    W.scanExpiry,W.oldestScan=nil,nil
+    local function track(stamp,window)
+        if not stamp or stamp+window<=now then return false end
+        local deadline=stamp+DAY>now and stamp+DAY or stamp+window
+        W.scanExpiry=math.min(W.scanExpiry or math.huge,deadline)
+        if window==W.scanWindow then W.oldestScan=math.min(W.oldestScan or stamp,stamp) end
+        return true
     end
-    track(W.market.stamp)
-    local function latest(dates)
+    track(W.market.stamp,W.scanWindow)
+    local function latest(dates,window)
         local newest
         for _,stamp in pairs(dates) do
-            if stamp+DAY>now and (not newest or stamp>newest) then newest=stamp end
-            track(stamp)
+            if track(stamp,window) and (not newest or stamp>newest) then newest=stamp end
         end
         return newest
     end
-    W.lastCheck=latest(W.market.checked)
-    W.lastPartial=latest(W.market.partial)
+    W.lastCheck=latest(W.market.checked,DAY)
+    W.lastPartial=latest(W.market.partial,W.scanWindow)
     W.nextExpiry=W.scanExpiry or now+DAY
 end
 
@@ -397,27 +422,32 @@ end
 -- and older individual checks are not part of scan history.
 function W.lastScanAsk(id)
     local partial=W.market.partial[id]
+    local now=W.now()
     if not id and next(W.market.partial) then
-        return nil,W.lastPartial and "Partial scan" or "Last prices (over 24h)"
+        if not W.lastPartial then return nil,"14d+ · Reference only" end
+        if now-W.lastPartial>=DAY then return nil,"Partial scan (over 24h)" end
+        return nil,"Partial scan"
     end
     local stamp=partial or W.market.stamp
     if not stamp then return nil,"No AH scan" end
     local price=not W.market.checked[id] and W.market.prices[id] or nil
+    if now-stamp>=W.scanWindow then return price,"14d+ · Reference only",stamp end
     if partial or W.market.browse then
-        return price,W.now()-stamp>=DAY and "Browse est. (over 24h)" or "Browse estimate",stamp
+        return price,now-stamp>=DAY and "Browse est. (over 24h)" or "Browse estimate",stamp
     end
-    return price,W.now()-stamp>=DAY and "Last scan (over 24h)" or "Last AH scan",stamp
+    return price,now-stamp>=DAY and "Last scan (over 24h)" or "Last AH scan",stamp
 end
 
 function W.nativeQuote(id)
     local stamp = W.quoteTime(id)
     if not stamp then return nil, "No scan" end
-    if W.now() - stamp >= DAY then return nil, "Expired" end
+    local age=W.now()-stamp
+    if age>=W.scanWindow or (age>=DAY and W.market.checked[id]) then return nil,"Expired" end
     local price = W.market.prices[id]
-    if not price then return nil, "No buyout", true end
-    if W.market.partial[id] then return price,W.browseSource,true end
+    if not price then return nil, "No buyout", age<DAY end
+    if W.market.partial[id] then return price,W.browseSource,age<DAY end
     if W.market.checked[id] then return price, "Item check", true end
-    return price, W.market.browse and W.browseSource or "AH scan", true
+    return price, W.market.browse and W.browseSource or "AH scan", age<DAY
 end
 
 local function quote(id)
@@ -426,7 +456,8 @@ local function quote(id)
     if fresh then return native, source end
     local fallback = W.auctionatorPrice(id)
     if fallback then return fallback, "Auctionator" end
-    return nil, source
+    -- A missing external quote must not erase a usable saved ask.
+    return native, source
 end
 
 function W.cachedPrice(id)
@@ -450,5 +481,5 @@ function W.quoteLabel(id,source)
     if source=="AH scan" and W.market.shared then source="Shared scan" end
     local stamp = W.quoteTime(id)
     if not stamp then return source end
-    return source.." · "..date("%b %d, %H:%M",stamp)
+    return source.." · "..(ageWarning(W.now()-stamp) or date("%b %d, %H:%M",stamp))
 end

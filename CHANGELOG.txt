@@ -1,3 +1,16 @@
+Crafting Workshop 0.9.33
+Changes from 0.9.32
+
+• Buy missing now ranks the better payout for each recipe. When
+  selling wins, see the reagents, quantities and gold after fees.
+  Each row uses one craft's worth of stock and updates as stock changes.
+• Keep the latest auction prices in Opportunities, Crafting Plan,
+  Gathering and bag tooltips for up to 14 days. After 24 hours the
+  scan age turns amber. Workshop's profession list marks older asks
+  with an amber ~.
+• Keep saved estimates when Auctionator has no price for an item.
+  Each new scan page updates only the prices it contains.
+
 Crafting Workshop 0.9.32
 Changes from 0.9.31
 

@@ -138,6 +138,10 @@ hover(herb,2)
 assert(lines[1][1]:find("Blackwater") and lines[2][2]==W.money(246))
 advance(86400)
 hover(herb,2)
+assert(#lines==2 and lines[1][1]:find("|cffffbf66",1,true) and lines[2][2]==W.money(246),
+    "mark the saved Blackwater price and keep its stack total")
+advance(13*86400)
+hover(herb,2)
 assert(#lines==0,"no expired prices")
 W.db.neutral=false
 Auctionator=nil

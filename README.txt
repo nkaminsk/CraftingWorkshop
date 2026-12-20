@@ -1,4 +1,4 @@
-Crafting Workshop – Profit & Gathering 0.9.32
+Crafting Workshop – Profit & Gathering 0.9.33
 World of Warcraft Forever  ·  Interface 16001  ·  English
 
 Screenshot tour    https://nkaminsk.dev/crafting-workshop/
@@ -53,14 +53,18 @@ one page at a time. Scrolling keeps the selected recipe or material.
 In bags checks the direct ingredients needed for one learned craft.
 
 Choose Bags + bank to see what you can make without spending more gold.
-Choose Buy missing to see recipes that use at least one material you own
-and need a purchase. Both filters include learned intermediate crafts.
-The detail panel lists purchases first, then bank withdrawals, materials
-in your bags and any parts to make. The Have column excludes finished
-items set aside for the plan. Hover over an icon for the inventory split.
+Choose Buy missing to compare finishing a recipe with selling the
+materials you already own. Each row covers one learned recipe that
+needs a purchase. Net gold ranks the higher payout after fees and
+purchases. When selling wins, the row shows the highest-value reagent,
+the number of other reagents and the recipe underneath. The payout is
+for all listed materials together. Select the row to see each quantity,
+its proceeds and any units to withdraw from your bank. View recipe opens
+the underlying craft. Workshop never sells items for you.
 
-Both filters rank one craft at a time, across categories. Craft net assumes
-you sell everything that craft makes at the latest buyout, then subtracts
+Both filters compare one craft at a time, including learned intermediate
+crafts. Craft net assumes you sell the entire output at the latest
+buyout, then subtracts
 auction fees and the cost to buy missing supplies. Sell mats estimates
 what you'd get after fees for selling only the owned ingredients that
 craft would consume, including vials. If you have four Dreamfoil and the
@@ -73,10 +77,15 @@ to put the biggest crafting gains first. Click again to see the biggest
 advantages of selling instead. A tie means the payouts are equal. A dash
 means an owned item lacks an auction price. Select the recipe to see which.
 
-Only learned recipes with positive Craft net and prices for the output
-and missing supplies appear. Check quantities at the auctioneer, especially
-when using browse estimates. Each row is an independent option using
-your bags and personal bank, even if the tracker is set to Bags only.
+The comparison needs prices for the finished item and missing supplies.
+A craft that would lose gold can still show a winning sale. If any owned
+material lacks a price, only a positive Craft net is shown and Better by
+shows a dash. Check prices and quantities at the auctioneer before trading.
+
+Rows are independent options. Two recipes can suggest the same herb.
+After you craft or sell, Workshop recalculates the next craft from your
+remaining stock. It excludes items reserved for the plan and counts your
+bags and personal bank even if the tracker is set to Bags only.
 Open the bank to refresh counts if needed. Add recipes to the plan to
 see how they share materials and how much you need for the whole batch.
 Switching back to a regular filter restores your category layout.
@@ -93,6 +102,7 @@ The portrait follows the selected recipe, craft step or gathering skill.
 Hover over an item icon to see details while keeping row text clear.
 
 Opportunities starts with the profession tree and 12 compact rows.
+Buy missing fits nine rows to leave room for the recipe under a sale.
 Expand or collapse individual headings, or use Collapse all and Expand all.
 Column headers sort within each group. Search opens matching groups while
 you type. Clear the search to restore your saved groups. Flat list ranks
@@ -238,8 +248,8 @@ Frilled Lichen and select a row to mark an herb that can contain it.
 
 Used in recipes shows the latest unit asking price seen in this market,
 including prices received during a scan. A dash means no price was recorded.
-Prices over 24 hours old are labeled for reference and excluded from
-profit estimates. Queued recipes stay visible even outside your skills.
+After 14 days this panel keeps the last price for reference only.
+Queued recipes stay visible even outside your skills.
 
 Reagent and recipe scroll sources include reported creatures and their
 zones or dungeons. A kill-area pin is approximate. Dungeon rows open the
@@ -469,8 +479,8 @@ Each completed scan counts once, even when the price stays the same.
 The percentage compares the latest ask with the median after at least
 three listed prices. The times show when you saw a listing in realm
 time. Older scans imported on upgrade and clients without a realm
-calendar use timestamps marked local. These are asking prices. Only
-current quotes feed crafting estimates.
+calendar use timestamps marked local. Crafting estimates use the latest
+scan price for up to 14 days. The graph's median is for comparison.
 
 Workshop keeps 14 rolling days per character, with separate faction and
 Blackwater histories. It can carry over your last complete scan from
@@ -538,6 +548,7 @@ required skill. Train means you have reached the current training cap.
 Use /cwork rows off to restore Blizzard's own list for this character.
 
 AH price is the estimated buyout for one finished item before fees.
+An amber ~ in Workshop's profession list marks a price at least a day old.
 An empty price means Workshop has no usable quote or no item to sell.
 Opportunities and Crafting Plan use the entire output for sale totals.
 For example, Fire Oil makes two. A 3g unit price means a 6g sale per craft.
@@ -612,10 +623,15 @@ prices select that market and its fee for crafting estimates. Each market
 has a separate cache. The market and age appear at the top of Workshop.
 
 All tabs use saved prices whether the Auction House is open or closed.
-Native prices expire after 24 hours. Fresh scans take priority, including
-when no listing exists. For faction prices without a current scan,
-Workshop can use Auctionator if available. Blackwater uses only
-Workshop's own auction data.
+Workshop uses each scan price for up to 14 days. After 24 hours, the
+price age appears in amber at the top of Workshop and in bag tooltips.
+During a partial scan the header shows the age of the oldest scan still
+in use. Check today's prices and quantities before spending gold.
+
+For the first 24 hours the scan takes priority, even for an item with
+no listing. After that, a valid Auctionator price takes priority for that
+item if enabled. A missing price from Auctionator leaves your saved
+estimate in place. Blackwater uses only Workshop's own auction data.
 
 Use Blizzard's Auction House for bids, purchases, listings and cancellations.
 Workshop Scan uses the game's browse results and can replace the visible list.

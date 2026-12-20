@@ -58,11 +58,15 @@ rows=offers(partial)
 assert(#rows==2 and rows[1].recipe.id==fire and rows[1].offer.spend==500,"vendor vial")
 assert(rows[2].recipe.id==mana and rows[2].offer.spend==2900,"keep reserved Dreamfoil")
 bank[13463]=false
-assert(#offers(partial)==0,"unknown bank stock never supplies a recipe")
+rows=offers(partial)
+assert(#rows==1 and rows[1].offer.sale[1].item==7068 and rows[1].offer.resale==95,
+    "only the Elemental Fire in bags is sellable when bank stock is unknown")
 W.saveBrowseSnapshot({[13444]=10000,[13463]=100,[13467]=500,[13457]=4000},4)
 rows=offers(partial)
 assert(#rows==1 and rows[1].recipe.id==fire and rows[1].offer.estimated,"exclude all-purchase crafts")
 advance(86401)
+assert(#offers(partial)==1 and offers(partial)[1].recipe.id==fire,"yesterday's scan should still rank crafts")
+advance(13*86400)
 assert(#offers(partial)==0 and #offers(ready)==0,"expired prices")
 
 -- A learned intermediate using raw materials in the bank counts as

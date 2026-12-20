@@ -60,6 +60,7 @@ local function rowTarget(entry)
     if entry.map then
         return "map",entry.item or 0,entry.map,entry.kind or "",entry.title or "",table.concat(entry.points or {},",")
     end
+    if entry.offer and entry.offer.sale then return "sale",entry.recipe.id,entry.offer.sale[1].item end
     if entry.recipe then return "recipe",entry.recipe.id,entry.index or 0,entry.final or false end
     if entry.material then return "material",entry.material.item end
     if entry.craft then return "craft",entry.craft.id end
@@ -313,6 +314,8 @@ local function bagPrices(tip,data)
     if not price then return end
     local label=W.db.neutral and "Blackwater AH each" or "AH each"
     if source~="AH scan" then label=label.." · "..source end
+    local age=W.quoteAge(id,source)
+    if age then label=label.." · "..age end
     if alreadyPriced(tip,label) then return end
     UI.pair(label,W.money(price))
     if count>1 then UI.pair("AH stack ("..count..")",W.money(price*count)) end
@@ -421,6 +424,7 @@ end
 -- Reusable rows for recipes, the shopping list and sources.
 function UI.list(parent, x, y, width, count, rowHeight, make, paint)
     local pane = UI.place(CreateFrame("Frame", nil, parent), x, y, width, count*rowHeight)
+    pane.pageSize=count
     pane.offset, pane.data, pane.rows = 0, {}, {}
     pane.empty = UI.label(pane, 6, 0, width-36, count*rowHeight, "GameFontDisable", "", "CENTER")
     pane.empty:SetWordWrap(true)
@@ -434,11 +438,19 @@ function UI.list(parent, x, y, width, count, rowHeight, make, paint)
         UI.guardRow(row)
         pane.rows[i] = row
     end
+    -- Reuse the same buttons when a filter needs two lines per item.
+    function pane:setPageSize(size)
+        if size==self.pageSize then return end
+        self.pageSize=size
+        local height=math.floor(count*rowHeight/size)
+        for i=1,size do UI.place(self.rows[i],0,(i-1)*height,width-26,height) end
+        if self.slider then self.slider:SetStepsPerPage(size) end
+    end
     function pane:draw()
-        local maximum = math.max(0, #self.data - count)
+        local maximum = math.max(0, #self.data - self.pageSize)
         self.offset = math.min(maximum, math.max(0, self.offset))
         for i, row in ipairs(self.rows) do
-            local entry = self.data[self.offset+i]
+            local entry = i<=self.pageSize and self.data[self.offset+i] or nil
             row.entry = entry
             row:SetShown(entry ~= nil)
             if entry then paint(row,entry) end
@@ -458,10 +470,10 @@ function UI.list(parent, x, y, width, count, rowHeight, make, paint)
         self:draw()
     end
     function pane:scroll(delta,page)
-        if UI.moveList(self,delta,#self.data-count,page) then self:draw() end
+        if UI.moveList(self,delta,#self.data-self.pageSize,page) then self:draw() end
     end
-    pane.up = UI.pageButton(pane,width-24,0,"Up",function() pane:scroll(-count,true) end)
-    pane.down = UI.pageButton(pane,width-24,count*rowHeight-24,"Down",function() pane:scroll(count,true) end)
+    pane.up = UI.pageButton(pane,width-24,0,"Up",function() pane:scroll(-pane.pageSize,true) end)
+    pane.down = UI.pageButton(pane,width-24,count*rowHeight-24,"Down",function() pane:scroll(pane.pageSize,true) end)
     if count*rowHeight>=96 then addSlider(pane,width,count*rowHeight,count) end
     pane:EnableMouseWheel(true)
     pane:SetScript("OnMouseWheel", function(self,delta) self:scroll(-delta) end)

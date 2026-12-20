@@ -153,8 +153,10 @@ local function details(pane)
     output.Count:SetText(amount>1 and amount or "")
     output.Count:SetShown(amount>1)
     output.CountShadow:SetShown(amount>1)
-    local price=r.item and W.price(r.item)
-    UI.priceText(detail.ask,price and ("AH each   "..W.money(price)) or "")
+    local price,source
+    if r.item then price,source=W.price(r.item) end
+    local age=price and W.quoteAge(r.item,source)
+    UI.priceText(detail.ask,price and ("AH each   "..W.money(price)..(age and "  "..age or "")) or "")
     paintMaterials(detail,r.mats)
 end
 
@@ -438,13 +440,15 @@ local function layoutRecipe(row,entry)
     local right=5+(row.LockedIcon:IsShown() and row.LockedIcon:GetWidth() or 0)
     local count=row.Count:IsShown() and row.Count:GetStringWidth() or 0
     local available=row:GetWidth()-left-right-count
-    local price=r.item and W.price(r.item)
+    local price,source
+    if r.item then price,source=W.price(r.item) end
     row.sale:SetShown(price~=nil)
     if price then
         row.sale:ClearAllPoints()
         row.sale:SetPoint("RIGHT",row,"RIGHT",-right,0)
         row.sale:SetWidth(math.max(1,available-46))
-        UI.priceText(row.sale,W.money(price))
+        local prefix=W.quoteAge(r.item,source) and "|cffffbf66~|r" or ""
+        UI.priceText(row.sale,prefix..W.money(price))
         local width=math.min(row.sale:GetWidth(),math.ceil(row.sale:GetStringWidth())+1)
         row.sale:SetWidth(width)
         available=available-width-6

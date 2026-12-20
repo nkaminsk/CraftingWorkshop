@@ -599,7 +599,24 @@ end
 -- price or a cheaper recipe is a purchase option, never an auction bid.
 function W.materialProceeds(id,count)
     local price=W.cachedPrice(id)
-    if price then return (price-auctionFee(price))*count end
+    if price then return (price-auctionFee(price))*count,price*count end
+end
+
+-- Keep the inventory shared by competing crafts read-only. Only units
+-- this craft consumes from existing, unreserved stock can be sold.
+local function saleRows(used,inventory)
+    local rows={}
+    for id,count in pairs(used) do
+        local stock=inventory[id]
+        rows[#rows+1]={item=id,used=count,available=stock.available,bags=stock.bags,bank=stock.bank,
+            reserved=stock.reserved,withdraw=math.max(0,count-stock.availableBags),
+            proceeds=W.materialProceeds(id,count)}
+    end
+    table.sort(rows,function(a,b)
+        if a.proceeds~=b.proceeds then return a.proceeds>b.proceeds end
+        return a.item<b.item
+    end)
+    return rows
 end
 
 function W.inventoryOffer(recipe,inventory,allowPurchases)
@@ -622,19 +639,25 @@ function W.inventoryOffer(recipe,inventory,allowPurchases)
     end
     if not next(used) or (spend>0)~=allowPurchases then return end
     local cash=W.cachedEvaluation(recipe).totalNet-spend
-    if cash<1e-8 then return end
+    if cash<1e-8 and not allowPurchases then return end
     local offer={cash=cash,spend=spend,estimated=estimated}
-    local resale=0
+    local resale,gross=0,0
     for id,count in pairs(used) do
-        local net=W.materialProceeds(id,count)
+        local net,amount=W.materialProceeds(id,count)
         if not net then
+            if cash<1e-8 then return end
             offer.unpriced=id
             return offer
         end
         resale=resale+net
+        gross=gross+amount
     end
     offer.resale=resale
     offer.advantage=math.abs(cash-resale)<1e-8 and 0 or cash-resale
+    if allowPurchases and offer.advantage<0 then
+        offer.sale=saleRows(used,inventory)
+        offer.saleGross=gross
+    end
     return offer
 end
 

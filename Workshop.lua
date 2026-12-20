@@ -758,19 +758,35 @@ function W.matchesSearch(r,search)
     return r.search:find(search,1,true) or (W.source(r) or ""):lower():find(search,1,true)
 end
 
+-- A recommended sale may be several intermediate steps below the
+-- finished item, outside the direct ingredients in the recipe index.
+local function saleMatches(offer,search)
+    if not offer or not offer.sale then return false end
+    for _,entry in ipairs(offer.sale) do
+        if W.itemName(entry.item):lower():find(search,1,true) or tostring(entry.item)==search then return true end
+    end
+    return false
+end
+
 function W.list(search, sortKey, ascending)
     -- Use a single consistent price snapshot for filtering and sorting.
     W.expireQuotes()
     local results = {}
     local inventory=W.inventoryFilter(W.db.filter) and {}
+    local buying=W.db.filter=="Buy missing"
     local mine = W.db.job==W.myJobs
     local pool = (mine or W.db.job == W.jobs[1]) and W.recipes or W.byJob[W.db.job]
     for _, r in ipairs(pool) do
-        if (not mine or W.visibleJob(r.job)) and W.matchesSearch(r,search) then
+        if (not mine or W.visibleJob(r.job)) and (buying or W.matchesSearch(r,search)) then
             local match,offer=W.matches(r,W.db.filter,W.cachedEvaluation,inventory)
-            if match then
+            if match and (not buying or W.matchesSearch(r,search) or saleMatches(offer,search)) then
                 local value=W.cachedEvaluation(r)
                 local sort=sortKey=="name" and r.name or offer and offer[sortKey] or value[sortKey]
+                if offer and offer.sale then
+                    if sortKey=="cash" then sort=offer.resale
+                    elseif sortKey=="spend" then sort=0
+                    elseif sortKey=="name" then sort=W.itemName(offer.sale[1].item) end
+                end
                 results[#results+1]={recipe=r,value=value,offer=offer,sort=sort}
             end
         end

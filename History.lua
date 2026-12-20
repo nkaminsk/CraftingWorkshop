@@ -1,5 +1,5 @@
 local _,W=...
-local WINDOW=14*86400
+W.scanWindow=14*86400
 local weekdays={"Sun","Mon","Tue","Wed","Thu","Fri","Sat"}
 local months={"Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"}
 local offsets={0,3,2,5,0,3,5,1,4,6,2,4}
@@ -32,7 +32,7 @@ function W.pruneHistory(now)
         if type(list)=="table" then
             for _,scan in ipairs(list) do
                 if type(scan)=="table" and type(scan.stamp)=="number"
-                    and scan.stamp>now-WINDOW and scan.stamp<=now
+                    and scan.stamp>now-W.scanWindow and scan.stamp<=now
                     and type(scan.when)=="string" and #scan.when<=32 and not scan.when:find("|",1,true)
                     and type(scan.prices)=="string" and scan.prices:sub(1,1)==";" then
                     keep[#keep+1]=scan
@@ -59,7 +59,7 @@ end
 -- check can have changed it since then. Only import an intact snapshot.
 function W.importLastScan(market,now)
     local stamp=market.stamp
-    if market.history or not stamp or stamp<=now-WINDOW or not market.itemCount
+    if market.history or not stamp or stamp<=now-W.scanWindow or not market.itemCount
         or next(market.partial) or next(market.checked) then return end
     local data,count=encode(market.prices)
     if data and count==market.itemCount then
@@ -92,7 +92,7 @@ function W.itemHistory(id)
     local list=W.market.history
     if not list or not id then return end
     local now=W.now()
-    if list[1].stamp<=now-WINDOW then
+    if list[1].stamp<=now-W.scanWindow then
         W.pruneHistory(now)
         list=W.market.history
         if not list then return end

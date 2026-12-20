@@ -26,6 +26,11 @@ assert(partial.cash==15824 and partial.resale==14395 and partial.advantage==1429
 bags[8845]=nil
 local short=quote(potion,"Buy missing")
 assert(short.spend==6300 and short.resale==8293 and short.advantage==-3254)
+W.saveBrowsePage(W.marketKey(),{[3387]=5000})
+local loss=quote(potion,"Buy missing")
+assert(loss.cash==-1550 and loss.resale==8293 and loss.advantage==-9843,
+    "a craft that would cost gold still has a valid alternative sale")
+W.saveBrowsePage(W.marketKey(),{[3387]=11935})
 
 -- Only one of the two Blindweed is available after reservations. The
 -- second costs the first AH ask, and cannot also be sold as owned stock.

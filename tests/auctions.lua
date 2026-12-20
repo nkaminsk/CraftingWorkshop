@@ -220,7 +220,7 @@ W.pin(spot)
 equal(removed[#removed]~=userPin,true,"an older provider cannot prove ownership of a reused pin")
 
 -- Upgrade both the current and inactive house without refreshing old quotes.
-local oldTime = clock-2*86400
+local oldTime = clock-14*86400
 CraftingWorkshopDB={
     markets={Alliance={prices={[herb]=3300,[fire]=8200},books={[fire]={8200,3}},owned={[fire]=1},
         checked={[fire]=clock-30},itemCount=2,stamp=oldTime,overrides={[fire]=9000}},
