@@ -65,7 +65,8 @@ local function showPoint(row,area)
         UI.priceText(row.coords,area.seller or area.coords)
         return
     end
-    if not index then UI.priceText(row.coords,area.coords) return end
+    if area.chance then UI.priceText(row.coords,area.detail) return end
+    if not index then UI.priceText(row.coords,area.bonus or area.coords) return end
     local point=("%.1f, %.1f"):format(x*100,y*100)
     if area.kind=="Mob" then
         point=area.title.."  ·  "..point
@@ -239,6 +240,8 @@ local function showItem(guide,entry)
                 break
             end
         end
+        if entry.mixed then source="Next point or bonus source" end
+        hint=W.harvestHints[id] or hint
     elseif guide.vendorMode or kind=="Vendor" then
         zone,source="Location  ·  Source","Merchant"
         hint="Seen on this character or reported. ~ Approximate pin."
@@ -361,6 +364,7 @@ local function buildList(guide)
             if areas[1].kind=="Market" then detail="No confirmed source"
             elseif areas[1].recipe then detail=areas[1].recipe.job.."  ·  Crafted"
             elseif areas[1].group=="Creature drops" then detail="Drop  ·  "..areas[1].title
+            elseif entry.mixed then detail=method.."  ·  Nodes + chance drops"
             elseif entry.bonus then detail=method.."  ·  Chance drop"
             elseif areas[1].kind=="Zone" then detail=method.."  ·  "..#areas..(#areas==1 and " source" or " sources")
             else detail=areas[1].seller or areas[1].title end

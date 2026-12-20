@@ -133,8 +133,8 @@ end
 W.sourceFilters={"Creature drops","Crafted reagents","Vendor supplies","Disenchanting","Other reagents"}
 local sourceFilters={}
 for _,key in ipairs(W.sourceFilters) do sourceFilters[key]=true end
--- Categories describe the material. The skill is the lowest recorded
--- requirement among sources still in the search, including bonus drops.
+-- Categories describe the material. Prefer the direct gathering rank
+-- when both direct and bonus sources match.
 local function materialType(entry)
     if entry.method=="Herbalism" then return not entry.bonus and "Herbs" or nil end
     if entry.method=="Mining" then
@@ -238,6 +238,8 @@ local function relevant(item,targets)
 end
 
 local function areaMatches(guide,area,query)
+    if guide.filter=="Chance drops" and not area.bonus then return false end
+    if guide.filter=="Herbs" and area.bonus then return false end
     if guide.vendorMode then
         if guide.filter=="Visited" and not area.observed then return false end
         if guide.filter=="Current zone" and not area.localMap then return false end
@@ -248,7 +250,8 @@ local function areaMatches(guide,area,query)
 end
 
 local function matchingAreas(guide,item,query)
-    if query=="" and guide.method=="All" and not sourceFilters[guide.filter] then
+    if query=="" and guide.method=="All" and not sourceFilters[guide.filter]
+        and guide.filter~="Chance drops" and guide.filter~="Herbs" then
         return item.areas,item.skill,item.bonus
     end
     local areas,skill,bonus,primary={}
@@ -267,13 +270,20 @@ end
 local function matchingItem(guide,item,query,targets)
     local areas,skill,bonus,alternate=matchingAreas(guide,item,query)
     if #areas==0 and not (guide.vendorMode and #item.areas==0 and matches({search=item.name:lower()},query)) then return end
+    -- Direct nodes come first. Keep their gathering rank and category
+    -- unless the search or filter isolates a chance source.
+    local mixed=bonus and not areas[1].bonus
+    if mixed then skill,bonus=areas[1].skill,nil end
     local entry={item=item.item,name=item.name,method=alternate or item.method,areas=areas,
         target=targets[item.item],uses=item.uses,priority=priority(item,targets),
-        skill=skill,bonus=bonus,intermediate=item.intermediate,jobs=item.jobs}
+        skill=skill,bonus=bonus,mixed=mixed,intermediate=item.intermediate,jobs=item.jobs}
     if guide.order~="Profession" and not inCategory(guide.filter,entry) then return end
     if query~="" then
         local name=item.name:lower()
-        entry.match=name==query and 2 or (name:find(query,1,true) and 1 or 0)
+        -- A skill search such as Herbalism 290 should find Icecap before
+        -- any of the plants occasionally harvested with it.
+        local direct=not bonus and areas[1] and areas[1].method
+        entry.match=name==query and 2 or (name:find(query,1,true) or direct and direct:lower()==query) and 1 or 0
     end
     if guide.vendorMode then matchingOffer(entry) end
     return entry

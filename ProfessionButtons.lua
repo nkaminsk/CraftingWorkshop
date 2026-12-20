@@ -152,17 +152,21 @@ local function afterSelection()
     end)
 end
 
-local function observe(object,key)
-    if object and type(object[key])=="function" then hooksecurefunc(object,key,afterSelection) end
-end
-
 local function attachCompanion()
-    if companion or type(ForeverRecipes)~="table" or not W.hasForeverRecipesBridge() then return end
-    companion=ForeverRecipes
-    observe(companion,"RefreshDiagnosticDetails")
-    observe(companion.Favorites,"UpdateDetails")
-    observe(companion.GatheringPanel,"Show")
-    observe(companion.GatheringPanel,"Hide")
+    local fr=ForeverRecipes
+    if companion or type(fr)~="table" or not W.hasForeverRecipesBridge() then return end
+    -- If a patch changes the selection API, keep the Workshop shortcut
+    -- but never show Track for an unverified or obscured recipe.
+    local panel=fr.GatheringPanel
+    if type(fr.NativeRecipeSelected)~="function" or type(fr.RefreshDiagnosticDetails)~="function"
+        or type(fr.Favorites)~="table" or type(fr.Favorites.UpdateDetails)~="function"
+        or type(panel)~="table" or type(panel.Selected)~="function"
+        or type(panel.Show)~="function" or type(panel.Hide)~="function" then return end
+    companion=fr
+    hooksecurefunc(fr,"RefreshDiagnosticDetails",afterSelection)
+    hooksecurefunc(fr.Favorites,"UpdateDetails",afterSelection)
+    hooksecurefunc(panel,"Show",afterSelection)
+    hooksecurefunc(panel,"Hide",afterSelection)
 end
 
 function W.attachProfessionButtons(shortcut)

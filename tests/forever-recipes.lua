@@ -29,14 +29,18 @@ assert(W.hasForeverRecipesBridge()==false)
 C_AddOns.IsAddOnLoaded=function() error("not ready") end
 assert(W.hasForeverRecipesBridge()==false)
 C_AddOns.IsAddOnLoaded=loaded
-version="3.0.0"
-W.preferRecipeSales()
-assert(ForeverRecipesDB==nil,"don't change an unknown schema")
-version="2.13.0"
-assert(W.hasForeverRecipesBridge())
-version="2.14.0"
-assert(W.hasForeverRecipesBridge())
-version="2.15.0"
+for _,invalid in ipairs({"3.0.0","2.16.0","2.14.1","2.15","2.15.","2.15.01","2.15.3-rc1",
+        "2.15.3.1","2.15.-1","v2.15.3","2x15x3","2.15.3 ","",false,21503}) do
+    version=invalid
+    assert(not W.hasForeverRecipesBridge(),tostring(invalid))
+    W.preferRecipeSales()
+    assert(ForeverRecipesDB==nil,"don't change an unknown schema")
+end
+for _,supported in ipairs({"2.13.0","2.14.0","2.15.0","2.15.1","2.15.2","2.15.12"}) do
+    version=supported
+    assert(W.hasForeverRecipesBridge(),version)
+end
+version="2.15.3"
 assert(W.hasForeverRecipesBridge(),"installed companion version")
 W.preferRecipeSales()
 assert(ForeverRecipesDB.listDisplay.categories.right=="ahPrice","fresh install")
@@ -212,6 +216,9 @@ malformed(function(p) p.older[rare]=p.scannedAt+1 end)
 malformed(function(p) p.older[potion]=p.scannedAt-1 end)
 malformed(function(p) p.older=false end)
 malformed(function(p) p.prices=false end)
+-- Preserve an unfamiliar price record even if the patch version matches.
+version="2.15.12"
+malformed(function(p) p.extraPrices={[herb]=200} end)
 records[key]=shared
 -- A bad or rolled-back local clock must not make old quotes look new.
 for _,badTime in ipairs({0/0,math.huge,-1,"bad"}) do

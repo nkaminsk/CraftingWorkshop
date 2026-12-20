@@ -97,6 +97,7 @@ local function sourceTip(row)
         return
     end
     local sources=W.findSources(nil,item,overlay.shopping)
+    local hint=W.harvestHints[item]
     local shown,zones=0,{}
     for _,source in ipairs(sources) do
         if source.kind=="Zone" and not zones[source.map] then
@@ -105,7 +106,7 @@ local function sourceTip(row)
             UI.line(location(source,source.title)..(from and ("  ·  "..from) or ""))
             zones[source.map]=true
             shown=shown+1
-            if shown==3 then break end
+            if shown==(hint and 2 or 3) then break end
         end
     end
     if shown==0 then
@@ -138,6 +139,7 @@ local function sourceTip(row)
             else UI.line(source.detail) end
         end
     end
+    if hint then UI.line(hint) end
     UI.line("|cffb6ac98Click for all sources.|r")
 end
 

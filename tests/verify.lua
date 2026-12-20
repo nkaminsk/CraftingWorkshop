@@ -7,7 +7,7 @@ end
 local function near(a,b,title) eq(math.abs(a-b)<0.0001,true,title) end
 local api=SlashCmdList.CRAFTINGWORKSHOP
 local fire, frost, oil = W.byID[17574], W.byID[17575], W.byID[7837]
-eq(#W.recipes,1923,"recipes for one faction")
+eq(#W.recipes,1992,"recipes for one faction")
 local catalog={}
 for _, r in ipairs(W.recipes) do
     catalog[r.item]=true

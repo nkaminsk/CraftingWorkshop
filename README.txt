@@ -1,4 +1,4 @@
-Crafting Workshop – Profit & Gathering 0.9.31
+Crafting Workshop – Profit & Gathering 0.9.32
 World of Warcraft Forever  ·  Interface 16001  ·  English
 
 Screenshot tour    https://nkaminsk.dev/crafting-workshop/
@@ -122,8 +122,11 @@ want. Forgotten recipes stop supplying intermediate items.
 Unlearned shows missing recipes after you open a profession. Unchecked
 means Workshop has yet to read that profession. Select an unlearned recipe
 to see where to get it. Click its source line to select the recipe scroll
-when available. The scroll payback estimate rounds up to the number of
-crafts needed to cover the scroll at the current positive margin.
+when available. For a priced scroll, Workshop rounds up the number of
+crafts needed to cover its price at the current positive margin.
+For Mount Hyjal armor, click the source to find Aisarra Nightmeadow.
+These plans and patterns bind on pickup. Workshop prices the crafted
+armor separately from the pattern and from raid loot with the same name.
 
 Select a reagent to see vendors, intermediate crafts, gathering zones and
 reported drops. Locations with other needed materials appear first. Hover
@@ -179,9 +182,18 @@ Workshop remembers your sort for this character. Unpriced materials
 and unknown skill requirements go last in their respective sorts.
 
 Use Filter to narrow the list by crafting profession, plan needs,
-tracked items, creature drops or other sources. For herbs
-and mining, skill bands use the lowest reported skill among the sources
-matching your search. For bonus drops this is the host herb or vein.
+tracked items, creature drops or other sources. Gathering shows the
+direct node's skill when available. Filter by Chance drops to see
+the skill needed for the parent herb or vein.
+
+Try /cwork herbs Black Lotus. Direct nodes appear first. Gromsblood,
+Golden Sansam, Dreamfoil, Mountain Silversage, Plaguebloom, Icecap,
+Demonsage, Marefoil and Black Lotus itself have a 1–3% chance to yield
+one extra Black Lotus. Waypoints for bonus drops lead to the parent herb.
+Ordinary herb nodes now yield twice as much on average. Scarce herbs
+and special zone or quest resources are excluded. Plan and tracker
+quantities always count individual items, not estimated node visits.
+
 Fish and skinnable creatures have no fixed rank in this guide.
 Changing professions resets the material filter.
 Browse all searches every profession and keeps your search text.
@@ -553,7 +565,8 @@ addon, account or external service.
 
 ForeverRecipes is optional and installed separately. The profession
 tracking button supports Blizzard's interface and ForeverRecipes 2.12.5,
-2.13.0, 2.14.0 and 2.15.0. The Workshop window and tracker work independently.
+2.13.0, 2.14.0 and stable 2.15.x versions (tested through 2.15.3).
+The Workshop window and tracker work independently.
 If you use ProfessionsForever, keep its replacement window turned off
 to see Blizzard's window. These controls are for your own crafting
 page. Linked and guild lists and the gamepad interface keep their
@@ -641,7 +654,7 @@ can still reuse a full listing response from WoW when the setting is off.
 
 COVERAGE AND TESTING
 
-The Forever catalog covers 1,924 recipes and 3,742 items across
+The Forever catalog covers 1,993 recipes and 3,883 items across
 Alchemy, Blacksmithing, Cooking, Enchanting, Engineering, First Aid,
 Leatherworking, Mining and Tailoring. One of the two Faction Banner
 recipes applies to each character. Recipes need usable item outputs and

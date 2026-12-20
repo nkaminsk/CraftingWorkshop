@@ -1,6 +1,6 @@
 -- Exercise only the public frame surface and selection notifications needed
 -- by Workshop. The separately installed recipe browser owns the rest.
-local function exercise(version,late,unsupported)
+local function exercise(version,late,unsupported,changeHooks)
     CraftingWorkshopDB,CraftingWorkshopScanDB=nil,nil
     local fr={Favorites={},GatheringPanel={},navigation={},ScrollList={}}
     ForeverRecipes=not late and fr or nil
@@ -40,11 +40,12 @@ local function exercise(version,late,unsupported)
     end
     local W=dofile("tests/client.lua")
     local api=C_TradeSkillUI
-    local oil,fire,frost=7837,17574,17575
+    local oil,fire,frost,elixir=7837,17574,17575,7845
     local function info(id,learned)
         return {recipeID=id,name=W.byID[id] and W.byID[id].name or "Unknown",learned=learned}
     end
-    function api.GetRecipeInfo(id) return info(id,id==fire or id==oil) end
+    function api.GetAllRecipeIDs() return {oil,fire,frost,elixir} end
+    function api.GetRecipeInfo(id) return info(id,id==fire or id==oil or id==elixir) end
     function api.GetBaseProfessionInfo() return {professionName="Alchemy",professionID=171} end
     function api.IsTradeSkillLinked() return linked end
     api.OpenRecipe,api.CraftRecipe=forbid("open"),forbid("craft")
@@ -90,6 +91,7 @@ local function exercise(version,late,unsupported)
         fr.RefreshDiagnosticDetails(page,preview and preview.frRecipeInfo or form.current)
         advance(.1)
     end
+    if changeHooks then changeHooks(fr) end
     send("ADDON_LOADED","Blizzard_Professions")
     if late then
         ForeverRecipes=fr
@@ -102,7 +104,7 @@ local function exercise(version,late,unsupported)
     if unsupported then
         showPreview(frost,false)
         notify()
-        assert(not pcall(find,"Track in plan","Button"),"unknown companion version exposed a hidden recipe")
+        assert(not pcall(find,"Track in plan","Button"),"unsupported companion exposed a hidden recipe")
         assert(workshop:IsVisible() and not next(W.db.plan) and #unexpected==0)
         return
     end
@@ -110,6 +112,31 @@ local function exercise(version,late,unsupported)
     assert(workshop:GetParent()==ProfessionsFrame and track:GetParent()==page)
     assert(workshop.anchorArgs[3]=="BOTTOM" and track.anchorArgs[2]==workshop,"use the same centered pair with the companion")
     local down=assert(track:GetScript("OnMouseDown"))
+    -- A learned reagent can open outside the filtered list. The old
+    -- schematic is still in the form while the new one is loading.
+    list.SearchBox:SetText(W.byID[elixir].name)
+    form:Init(api.GetRecipeInfo(elixir))
+    notify()
+    fr.navigation.pendingAsyncOpen={id=oil,line=171}
+    nativeReady=false
+    track:click()
+    assert(not next(W.db.plan) and not track:IsVisible(),"cannot track the previous recipe during navigation")
+    fr.navigation.pendingAsyncOpen=nil
+    nativeReady=true
+    form:Init(api.GetRecipeInfo(oil))
+    notify()
+    track:click()
+    assert(W.db.plan[oil]==1 and not W.db.plan[elixir],"track Fire Oil hidden by search")
+    form:Init(api.GetRecipeInfo(elixir)) -- Back
+    notify()
+    track:click()
+    assert(W.db.plan[elixir]==1 and W.db.plan[oil]==1,"Back restores the original track action")
+    assert(list.SearchBox:GetText()==W.byID[elixir].name,"leave the companion's search alone")
+    W.changePlan(oil,-1)
+    track:click()
+    assert(not next(W.db.plan))
+    form:Init(api.GetRecipeInfo(oil))
+    notify()
     down(track,"LeftButton")
     showPreview(frost,false)
     advance(.1)
@@ -186,10 +213,12 @@ local function exercise(version,late,unsupported)
     assert(not next(W.db.plan) and not W.frame)
 end
 
-for _,version in ipairs({"2.12.5","2.13.0","2.14.0","2.15.0"}) do
+for _,version in ipairs({"2.12.5","2.13.0","2.14.0","2.15.0","2.15.1","2.15.2","2.15.3","2.15.12"}) do
     exercise(version,false)
     exercise(version,true)
 end
 exercise("2.14.1",false,true)
-exercise("2.15.1",true,true)
+exercise("2.16.0",true,true)
+exercise("2.15.12",false,true,function(fr) fr.NativeRecipeSelected=nil end)
+exercise("2.15.12",true,true,function(fr) fr.GatheringPanel=true end)
 print("Passed profession companion load order, visible selection, click and integration checks.")

@@ -8,9 +8,12 @@ local function supportedVersion()
     -- Forever distinguishes loading from loaded. Some clients return
     -- only one flag, so only an explicit second false means pending.
     if present~=true or loaded==false then return false end
-    -- Both the selection hooks and the saved price format are version-specific.
+    -- Accept stable patches within 2.15. Recheck the selection hooks and
+    -- saved price format before enabling a different release line.
     local version=C_AddOns.GetAddOnMetadata("ForeverRecipes","Version")
-    return version=="2.12.5" or version=="2.13.0" or version=="2.14.0" or version=="2.15.0"
+    if type(version)~="string" then return false end
+    return version=="2.12.5" or version=="2.13.0" or version=="2.14.0"
+        or version=="2.15.0" or version:match("^2%.15%.[1-9]%d*$")~=nil
 end
 
 function W.hasForeverRecipesBridge()
@@ -90,11 +93,17 @@ local function destination(house)
     return tostring(region)..":"..realmName()..":"..house,market,now
 end
 
+local snapshotFields={market=true,scannedAt=true,prices=true,older=true}
+
 -- An invalid entry must not disappear simply because it also occurs in
 -- this scan. Check all timestamps, including those for replaced items.
 local function retainPrevious(previous,target,prices,older)
     if type(previous)~="table" or previous.market~=target.market or not positive(previous.scannedAt)
         or previous.scannedAt>=target.started or type(previous.prices)~="table" then return false end
+    -- Leave a newer snapshot format intact, even on a patch release.
+    for key in pairs(previous) do
+        if not snapshotFields[key] then return false end
+    end
     if previous.older~=nil then
         if type(previous.older)~="table" then return false end
         for id,seen in pairs(previous.older) do

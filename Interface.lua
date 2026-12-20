@@ -78,7 +78,7 @@ local function roiText(v)
 end
 
 local function scrollPayback(r,v)
-    if not r.scroll or W.learned(r) then return end
+    if not r.scroll or W.boundScroll(r.scroll) or W.learned(r) then return end
     local price = W.cost(r.scroll).price
     if price and v.totalProfit and v.totalProfit>0 then
         -- Fractional stack prices can place an exact payoff a few
@@ -116,7 +116,7 @@ local function detailsTip(r, planned, offer)
     UI.line(W.source(r))
     if r.station then UI.line("Requires "..r.station) end
     if r.tools then UI.line("Tools  "..r.tools) end
-    if r.scroll and not W.learned(r) then
+    if r.scroll and not W.learned(r) and not W.boundScroll(r.scroll) then
         local scroll = W.cost(r.scroll)
         UI.pair(W.itemName(r.scroll).." · "..scroll.origin,W.money(scroll.price))
         local crafts = scrollPayback(r,v)
@@ -297,7 +297,9 @@ local function showSources(recipe,item,target,shopping)
     if gatherable then
         value="Gathering saves  "..W.money(sources.savings)..(sources.savings and " each" or "")
     end
-    if target and target.manual then
+    if W.boundScroll(item) then
+        hint="This recipe binds on pickup."
+    elseif target and target.manual then
         hint="Tracked from Gathering.\n"..target.bags.." in bags  ·  "..(target.bank or "?").." in bank"
     elseif sources.covered then
         hint=target.withdraw>0 and ("Withdraw "..target.withdraw.." from your bank.") or "Goal met in bags."
@@ -675,7 +677,9 @@ local function drawDetails()
     local crafts = scrollPayback(r,v)
     local info = v.source
     if r.scroll and status~="Learned" then
-        info=crafts and ("Scroll pays back in "..crafts.." crafts") or "Scroll  "..W.money(W.cost(r.scroll).price)
+        if W.boundScroll(r.scroll) then info="Recipe binds on pickup"
+        elseif crafts then info="Scroll pays back in "..crafts.." crafts"
+        else info="Scroll  "..W.money(W.cost(r.scroll).price) end
     elseif v.sell then info = W.quoteLabel(r.item,v.source) end
     UI.priceText(right.payback,info)
     showSources(r,material)

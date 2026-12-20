@@ -1,6 +1,23 @@
 -- Zone-only sources have no outdoor pin. Dungeon maps open the entrance
 -- region. These hints do not set drop rates, merchant prices or stock.
 local _,W=...
+-- Recipe scrolls are selectable in Opportunities but are not reagents.
+-- A bound pattern does not imply its crafted output is bound.
+local aisarra={npc=264797,map=2482,x=.710,y=.512,detail="Aisarra Nightmeadow",bound=true}
+W.scrollSources={
+    [273097]={map=1437,detail="Relic Guardian in Excavation Site: Wetlands"},
+    [273122]={map=1427,detail="Ambassador Flamelash in Blackrock Depths"},
+    [274049]={map=1426,detail="Crowd Pummeler 9-60 in Gnomeregan",bound=true},
+    [288206]={map=2482,detail="Fishing reports also include Winterspring, Feralas and Deadwind Pass."},
+}
+for id=273952,274019 do W.scrollSources[id]=aisarra end
+for _,id in ipairs({274277,274278,274279,274280,274389,274390}) do W.scrollSources[id]=aisarra end
+
+function W.boundScroll(item)
+    local source=W.scrollSources[item]
+    return source and source.bound
+end
+
 W.sourceHints={}
 local function add(id,group,title,detail,map,instance)
     local rows=W.sourceHints[id] or {}

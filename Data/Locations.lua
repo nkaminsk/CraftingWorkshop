@@ -945,23 +945,22 @@ Workshop.spots = {
     [248823]={{map=2482, method="Herbalism 300", points={}}},
 }
 
--- A bonus has no independent node. Each row borrows one real gathering
--- source and only that source's points. Interleave the parents' best zones
--- so all the different ways to gather a material are easy to discover.
+-- Keep any direct nodes first. Interleave the parent plants or veins,
+-- borrowing their own points only, never another bonus drop's locations.
 local spots=Workshop.spots
-local function bonus(item,parents,zone)
-    local rows={}
+local function bonus(item,parents,zone,chance)
+    local rows=spots[item] or {}
     local index=1
     while true do
         local more=false
         for _,parent in ipairs(parents) do
             local id,label,skill=parent[1],parent[2],parent[3]
-            local source=spots[id][index]
-            if source then
+            local source=id~=item and spots[id][index]
+            if source and not source.bonus then
                 more=true
                 if (not skill or source.method==skill) and (not zone or source.map==zone) then
                     rows[#rows+1]={map=source.map,method=source.method,points=source.points,
-                        bonus=label or Workshop.names[id],parent=id}
+                        bonus=label or Workshop.names[id],parent=id,chance=chance}
                 end
             end
         end
@@ -981,6 +980,14 @@ bonus(8153,{{8831}}) -- Wildvine
 bonus(248822,{{248821,"Demonsage + Lotus Claw"},{248823,"Marefoil + Lotus Claw"},
     {13463,"Dreamfoil + Lotus Claw"},{13465,"Mountain Silversage + Lotus Claw"},
     {13468,"Black Lotus + Lotus Claw"}},2482)
+
+-- Black Lotus can yield an extra flower at its own nodes as well.
+local lotusHerbs={{8846},{13464},{13463},{13465},{13466},{13467},{248821},{248823}}
+local lotusChance="1-3%"
+bonus(13468,lotusHerbs,nil,lotusChance)
+local extraLotus=lotusChance.." chance for 1 extra Black Lotus per node."
+Workshop.harvestHints={[13468]=extraLotus}
+for _,herb in ipairs(lotusHerbs) do Workshop.harvestHints[herb[1]]=extraLotus end
 
 -- Mining. Distinguish Small and Rich Thorium when the possible finds
 -- differ. Heavy Thorium is a separate Forever ore with its own veins.

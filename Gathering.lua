@@ -187,7 +187,8 @@ local function nearbyMaterials(recipe,shopping,selected)
             if not maps[map] then
                 maps[map]=true
                 byMap[map]=byMap[map] or {}
-                table.insert(byMap[map],W.itemName(id))
+                local name=W.itemName(id)
+                table.insert(byMap[map],spot.chance and (name.." ("..spot.chance..")") or name)
             end
         end
     end
@@ -203,6 +204,11 @@ function W.findSources(recipe,item,shopping,zoneLookup)
     local zoneName=zoneLookup or W.zoneName
     local rows = {}
     if W.supplyIndex[item] or W.db.shops[item] then rows=W.vendorSources(item) end
+    local scroll=W.scrollSources[item]
+    if scroll and #rows==0 then
+        rows[1]={kind="Hint",title=zoneName(scroll.map),map=scroll.map,
+            detail=scroll.detail,points=scroll.x and {scroll.x,scroll.y}}
+    end
     if #rows==0 and W.vendors[item] then
         local supply=W.vials[item] and "Alchemy supplies" or "Trade supplies"
         table.insert(rows, {title=supply,detail="No confirmed seller here. Check a specialty merchant.",kind="Vendor"})
@@ -214,11 +220,12 @@ function W.findSources(recipe,item,shopping,zoneLookup)
             local names = others[spot.map] or {}
             zones[i] = {map=spot.map,title=zoneName(spot.map),points=spot.points,kind="Zone",
                 method=spot.method,levels=spot.levels,note=spot.note,
-                detail=spot.bonus and ("Chance from "..spot.bonus) or spot.creature and ("Skinning  ·  "..spot.creature) or spot.note or spot.method,
-                bonus=spot.bonus,
+                detail=spot.bonus and ((spot.chance or "Chance").." from "..spot.bonus) or spot.creature and ("Skinning  ·  "..spot.creature) or spot.note or spot.method,
+                bonus=spot.bonus,chance=spot.chance,
                 creature=spot.creature,also=table.concat(names,", "),matches=#names,order=i}
         end
         table.sort(zones,function(a,b)
+            if (a.bonus==nil)~=(b.bonus==nil) then return a.bonus==nil end
             if a.matches~=b.matches then return a.matches>b.matches end
             return a.order<b.order
         end)

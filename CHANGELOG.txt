@@ -1,3 +1,16 @@
+Crafting Workshop 0.9.32
+Changes from 0.9.31
+
+• Restore Track in plan and faction scan sharing for ForeverRecipes
+  2.15.1 through 2.15.3. Accept stable patches in the 2.15 series and
+  keep your existing price column choice.
+• Find direct Black Lotus nodes and the herbs that can yield an extra
+  flower. Use Chance drops to see the host herb, odds and waypoints.
+• Plan 68 Mount Hyjal armor crafts and the 9-60 Battery Pack. Click an
+  armor pattern's source to set a waypoint to Aisarra Nightmeadow.
+• Updated sources for Discolored Healing Potions, Draught of Water
+  Walking, Rock Garden, Molten Foundry, Hyjal flasks and ammunition.
+
 Crafting Workshop 0.9.31
 Changes from 0.9.30
 

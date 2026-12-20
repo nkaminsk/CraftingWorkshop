@@ -22,7 +22,7 @@ Open each profession once, then click **Workshop Scan** at an auctioneer. Type `
 
 - **Opportunities** compares the sale value of every item a craft makes against the materials and auction cut. Hover over reagents in your bags to see auction prices. With chat open, Shift-click a Workshop item icon to insert its link.
 - **Crafting Plan** calculates batch totals and intermediate steps across professions. The floating tracker updates as you collect materials.
-- **Gathering** covers all 519 crafting reagents. Choose **Sort by → Profession** to browse 12 professions with yours first. Try `/cwork gather Heart of the Wild` to find creatures and zones, or `/cwork vendor vial` to find vendors.
+- **Gathering** covers all 519 crafting reagents. Choose **Sort by → Profession** to browse 12 professions with yours first. Try `/cwork herbs Black Lotus` to see direct nodes and bonus drops, `/cwork gather Heart of the Wild` for creatures and zones, or `/cwork vendor vial` to find vendors.
 
 In **Professions**, select a recipe and click **Track in plan**. Workshop can show learned and unlearned recipes together, with skill-up estimates below 300 and auction prices per finished item. Use **Filter → Recipes** to narrow the list or `/cwork rows off` to restore the default list.
 
