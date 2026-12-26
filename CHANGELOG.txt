@@ -1,3 +1,19 @@
+Crafting Workshop 0.9.34
+Changes from 0.9.33
+
+• Find 31 recipes and two weapon enchants reported in Barrow Deeps
+  and Hyjal Summit. Click a recipe's source to mark either entrance.
+• Train Major Discolored Healing Potion at Alchemy 270. Click its
+  source for the quest and trainer for your faction.
+• Get directions to Argent Dawn quartermasters and see the required
+  standing. Thorium Brotherhood stock is marked unconfirmed.
+• Find all four Spiritcaller patterns at Aisarra Nightmeadow and see
+  the Friendly quests for flasks, ammunition and enchanting formulas.
+• See which Engineering specialization makes the recipe for Goblin
+  Rocket Fuel and the plans for Inlaid Mithril Cylinder.
+• Skip auction payback estimates for 97 more bound recipes. Checked
+  Track in plan and auction scan sharing through ForeverRecipes 2.15.6.
+
 Crafting Workshop 0.9.33
 Changes from 0.9.32
 

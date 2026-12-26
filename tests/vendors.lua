@@ -5,6 +5,24 @@ local function findSeller(rows,name)
     for _,row in ipairs(rows) do if row.seller==name then return row end end
 end
 local function source(id,name) return findSeller(W.findSources(nil,id),name) end
+local miranda="Quartermaster Miranda Breechlock"
+local hasana,lightspark="Argent Quartermaster Hasana","Argent Quartermaster Lightspark"
+for _,id in ipairs({17559,23632,23705,23664,23787,23633,23706,23665}) do
+    local r=W.byID[id]
+    local rank=(id==23633 or id==23706 or id==23665) and "Revered" or "Honored"
+    assert(W.boundScroll(r.scroll) and W.source(r):find(rank) and W.matchesSearch(r,"light's hope"),r.name)
+    local shared=assert(source(r.scroll,miranda))
+    assert(shared.map==1423 and shared.points[1]==.718 and shared.points[2]==.502)
+    assert(source(r.scroll,lightspark).map==1422 and not source(r.scroll,hasana))
+    assert(not W.vendorPrice(r.scroll),"reputation recipes are not unrestricted supply quotes")
+end
+local plans=19203
+local visit={npc=11536,name=miranda,map=1423,restriction="Requires reputation"}
+W.db.shops[plans]=visit
+local rows=W.findSources(nil,plans)
+assert(#rows==2 and findSeller(rows,miranda).points[1]==.718 and not visit.x,
+    "a visit without coordinates must not hide the other vendor or lose the chapel pin")
+W.db.shops[plans],W.db.vendorOffers[plans]=nil,nil
 local item=8925
 assert(source(item,"Edna Mullby"),"no Crystal Vial location on first use")
 local ironforge=W.vendorSources(item,1455)
@@ -23,6 +41,13 @@ assert(not source(item,"Kor'geld"))
 assert(not W.vendorPrice(814),"a dropped Flask of Oil has no verified fixed vendor price")
 assert(W.findSources(nil,814)[1].kind=="Mob")
 function UnitFactionGroup() return "Horde" end
+assert(source(plans,hasana).map==1420 and not source(plans,lightspark) and source(plans,miranda))
+W.db.vendorOffers[plans]={[11536]={removed=true}}
+assert(not source(plans,miranda) and source(plans,hasana),"respect missing stock for one vendor")
+W.db.vendorOffers[plans][10856]={removed=true}
+local missing=W.findSources(nil,plans)[1]
+assert(not missing.points and not missing.detail:find("Auction House"),"no auction fallback for a bound plan")
+W.db.vendorOffers[plans]=nil
 local supply=assert(source(item,"Kor'geld"))
 assert(supply.map==1454 and supply.points[1]==.5615 and supply.points[2]==.3453 and supply.reported)
 assert(not source(item,"Edna Mullby"))

@@ -51,13 +51,14 @@ function W.vendorSources(id,here)
         seen[name]=true
     end
     local scroll=W.scrollSources[id]
+    local sellers=W.supplyIndex[id] or (scroll and scroll.vendors) or {}
     for npc,offer in pairs(offers) do
         if not offer.removed then
-            local catalog=W.supplyVendors[npc] or (scroll and scroll.npc==npc and scroll)
+            local catalog=sellers[npc] or W.supplyVendors[npc] or (scroll and scroll.npc==npc and scroll)
             add(offer,true,catalog)
         end
     end
-    for npc,shop in pairs(W.supplyIndex[id] or {}) do
+    for npc,shop in pairs(sellers) do
         if not offers[npc] and not seen[shop.name] and (shop.faction==side or shop.faction=="N") then
             add(shop,false)
         end

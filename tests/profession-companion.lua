@@ -213,7 +213,8 @@ local function exercise(version,late,unsupported,changeHooks)
     assert(not next(W.db.plan) and not W.frame)
 end
 
-for _,version in ipairs({"2.12.5","2.13.0","2.14.0","2.15.0","2.15.1","2.15.2","2.15.3","2.15.12"}) do
+for _,version in ipairs({"2.12.5","2.13.0","2.14.0","2.15.0","2.15.1","2.15.2","2.15.3",
+        "2.15.4","2.15.5","2.15.6","2.15.12"}) do
     exercise(version,false)
     exercise(version,true)
 end

@@ -1,4 +1,4 @@
-Crafting Workshop – Profit & Gathering 0.9.33
+Crafting Workshop – Profit & Gathering 0.9.34
 World of Warcraft Forever  ·  Interface 16001  ·  English
 
 Screenshot tour    https://nkaminsk.dev/crafting-workshop/
@@ -137,6 +137,20 @@ crafts needed to cover its price at the current positive margin.
 For Mount Hyjal armor, click the source to find Aisarra Nightmeadow.
 These plans and patterns bind on pickup. Workshop prices the crafted
 armor separately from the pattern and from raid loot with the same name.
+
+Search for Barrow Deeps or Hyjal Summit to find reported raid drops.
+Click a recipe's source and choose the entrance you want to mark in
+Mount Hyjal. The pin marks the door. The recipe drops inside the raid.
+Bound patterns have no auction payback estimate.
+
+For Major Discolored Healing Potion, train at Alchemy 270 after My First
+Real Potion (Alliance) or Wild Eyes (Horde). Click the source to find
+your trainer. For Argent Dawn recipes, the source lists the required
+standing and shows both Light's Hope Chapel and your faction's camp.
+
+Engineers can make the recipe for Goblin Rocket Fuel and the plans for
+Inlaid Mithril Cylinder. Select the source, then the Engineering recipe
+in the lower panel to see its materials or add it to your plan.
 
 Select a reagent to see vendors, intermediate crafts, gathering zones and
 reported drops. Locations with other needed materials appear first. Hover
@@ -576,7 +590,7 @@ addon, account or external service.
 
 ForeverRecipes is optional and installed separately. The profession
 tracking button supports Blizzard's interface and ForeverRecipes 2.12.5,
-2.13.0, 2.14.0 and stable 2.15.x versions (tested through 2.15.3).
+2.13.0, 2.14.0 and stable 2.15.x versions (tested offline through 2.15.6).
 The Workshop window and tracker work independently.
 If you use ProfessionsForever, keep its replacement window turned off
 to see Blizzard's window. These controls are for your own crafting

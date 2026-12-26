@@ -17,6 +17,12 @@ assert(pants.item==273920 and pants.scroll==273988 and pants.station=="Loom")
 W.db.sources[1292957]="Requires Gloves specialization"
 assert(W.source(pants):find("Friendly Advice") and not W.source(pants):find("Gloves"))
 assert(W.source(W.byID[1292958]):find("Gloves"))
+for index,requirement in ipairs({"Friendly Advice","Gloves","Shoulders","Boots"}) do
+    local r=W.byID[1299913+index]
+    local row=W.findSources(r,r.scroll)[1]
+    assert(W.boundScroll(r.scroll) and row.map==2482 and row.points[1]==.71 and row.points[2]==.512,r.name)
+    assert(W.source(r):find(requirement),r.name)
+end
 assert(W.byID[1292945].station=="Master Forge" and W.byID[1292920].station=="Sewing Machine")
 
 -- Same-name raid loot and the bound pattern must never determine the margin.
@@ -51,6 +57,21 @@ assert(pack.item==274048 and pack.scroll==274049 and pack.skill==125)
 assert(W.source(pack):find("Gnomeregan") and W.recipeCategory(pack).id==2518)
 assert(W.source(W.byID[1293559]):find("A Useful Concoction"))
 assert(W.source(W.byID[1293850]):find("Choice Ammunition"))
+for _,id in ipairs({1293559,1293560,1293561,1293562,1293849,1293850}) do
+    assert(W.source(W.byID[id]):find("Friendly"),"show the standing for the first quest reward")
+end
+local enchants={}
+for _,r in ipairs(W.catalogExtras.Enchanting) do enchants[r.id]=r end
+for _,id in ipairs({1219581,1220623,1219577,1219578}) do
+    local r=enchants[id]
+    assert(W.source(r):find("Dust to Dust") and W.source(r):find("Friendly") and not W.byID[id])
+end
+for _,id in ipairs({22749,22750}) do
+    local text=W.source(enchants[id])
+    assert(text:find("Barrow Deeps") and text:find("Hyjal Summit"))
+end
+assert(W.source(enchants[23801]):find("Honored") and W.source(enchants[23802]):find("Revered"))
+assert(W.source(enchants[23799]):find("unconfirmed"))
 for i=1244645,1244648 do
     assert(W.source(W.byID[i]):find("Odd Child") and W.source(W.byID[i]):find("Renferrel"))
 end
@@ -60,4 +81,4 @@ assert(water.scroll==288206 and W.source(water):find("Fishing"))
 assert(not W.boundScroll(water.scroll) and W.boundScroll(pack.scroll))
 assert(W.boundScroll(274277) and W.boundScroll(274390))
 assert(W.byID[1262975].scroll==273097 and W.byID[1263071].scroll==273122)
-print("Passed 68 Hyjal armor crafts, plan totals, pattern bindings, waypoint and updated recipe sources.")
+print("Passed 72 Hyjal armor crafts, plan totals, pattern bindings, waypoint and updated recipe sources.")

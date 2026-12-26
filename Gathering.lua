@@ -139,7 +139,8 @@ local function markLocation(row,showMap)
         if showMap then openMap(row.map) end
         return
     end
-    local title = (row.item and W.itemName(row.item).." · " or "")..(row.seller or row.bonus or row.title)
+    local destination=row.seller or row.bonus or (row.kind=="Hint" and row.detail) or row.title
+    local title = (row.item and W.itemName(row.item).." · " or "")..destination
     local provider = placeWaypoint(row.map,x,y,title)
     -- Only advance after a successful placement. Single-location vendor
     -- rows use transient coordinates and never need a cursor.
@@ -203,11 +204,17 @@ end
 function W.findSources(recipe,item,shopping,zoneLookup)
     local zoneName=zoneLookup or W.zoneName
     local rows = {}
-    if W.supplyIndex[item] or W.db.shops[item] then rows=W.vendorSources(item) end
     local scroll=W.scrollSources[item]
-    if scroll and #rows==0 then
-        rows[1]={kind="Hint",title=zoneName(scroll.map),map=scroll.map,
-            detail=scroll.detail,points=scroll.x and {scroll.x,scroll.y}}
+    if W.supplyIndex[item] or W.db.shops[item] or (scroll and scroll.vendors) then
+        rows=W.vendorSources(item)
+    end
+    if scroll and not scroll.vendors and #rows==0 then
+        for _,place in ipairs(scroll.locations or {scroll}) do
+            if not place.faction or W.pendingFaction or place.faction==UnitFactionGroup("player") then
+                rows[#rows+1]={kind="Hint",title=zoneName(place.map),map=place.map,
+                    detail=place.detail,points=place.x and {place.x,place.y}}
+            end
+        end
     end
     if #rows==0 and W.vendors[item] then
         local supply=W.vials[item] and "Alchemy supplies" or "Trade supplies"
@@ -248,7 +255,8 @@ function W.findSources(recipe,item,shopping,zoneLookup)
             map=hint.map,instance=hint.instance}
     end
     if #rows==0 then
-        table.insert(rows, {title="No location on file",detail="Check a vendor or the Auction House.",kind="Market"})
+        local detail=W.boundScroll(item) and "No confirmed location for this bound recipe." or "Check a vendor or the Auction House."
+        table.insert(rows, {title="No location on file",detail=detail,kind="Market"})
     end
     for _,row in ipairs(rows) do row.item=item end
     return rows

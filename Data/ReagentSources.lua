@@ -4,18 +4,57 @@ local _,W=...
 -- Recipe scrolls are selectable in Opportunities but are not reagents.
 -- A bound pattern does not imply its crafted output is bound.
 local aisarra={npc=264797,map=2482,x=.710,y=.512,detail="Aisarra Nightmeadow",bound=true}
+local potionTeachers={bound=true,locations={
+    {faction="Alliance",map=1436,x=.410,y=.790,detail="Odd Child in Moonbrook · My First Real Potion"},
+    {faction="Horde",map=1421,x=.428,y=.409,detail="Apothecary Renferrel at the Sepulcher · Wild Eyes"},
+}}
+-- Pin raid entrances, never the coordinates of a creature inside the raid.
+local entrances={
+    {map=2482,x=.6887,y=.6247,detail="Barrow Deeps entrance"},
+    {map=2482,x=.8981,y=.3268,detail="Hyjal Summit entrance"},
+}
+local raidPattern={bound=true,locations=entrances}
+-- Reputation patterns have no unrestricted purchase price. Keep these
+-- quartermasters out of the reagent vendor index.
+local argentDawn={bound=true,vendors={
+    [11536]={name="Quartermaster Miranda Breechlock",faction="N",map=1423,x=.718,y=.502},
+    [10857]={name="Argent Quartermaster Lightspark",faction="A",map=1422,x=.428,y=.837},
+    [10856]={name="Argent Quartermaster Hasana",faction="H",map=1420,x=.833,y=.681},
+}}
 W.scrollSources={
+    [4597]=potionTeachers,
+    [241651]=potionTeachers,
+    [18257]={locations=entrances}, -- Major Rejuvenation Potion is tradable.
+    [18264]=raidPattern,
+    [18291]=raidPattern,
     [273097]={map=1437,detail="Relic Guardian in Excavation Site: Wetlands"},
     [273122]={map=1427,detail="Ambassador Flamelash in Blackrock Depths"},
     [274049]={map=1426,detail="Crowd Pummeler 9-60 in Gnomeregan",bound=true},
     [288206]={map=2482,detail="Fishing reports also include Winterspring, Feralas and Deadwind Pass."},
 }
 for id=273952,274019 do W.scrollSources[id]=aisarra end
+for id=276542,276545 do W.scrollSources[id]=aisarra end
+for id=279295,279322 do W.scrollSources[id]=raidPattern end
+for _,id in ipairs({13482,19203,19205,19216,19217,19328,19329,19442}) do W.scrollSources[id]=argentDawn end
 for _,id in ipairs({274277,274278,274279,274280,274389,274390}) do W.scrollSources[id]=aisarra end
+
+-- A pickup restriction can be known even when there is no current
+-- location to recommend. Keep binding independent of phase availability.
+local boundOnly={}
+for _,id in ipairs({
+    -- Thorium Brotherhood
+    17017,17018,17022,17023,17025,17049,17051,17052,17053,17059,17060,
+    19206,19207,19208,19209,19210,19211,19212,19219,19220,19330,19331,19332,19333,20040,20761,
+    -- Zandalar Tribe
+    19764,19765,19766,19769,19770,19771,19772,19773,19776,19777,19778,19779,19780,19781,
+    20000,20001,20011,20012,20013,20014,20756,20757,
+    -- Andorov's plans and three Molten Core patterns
+    22219,22221,18252,18290,18292,
+}) do boundOnly[id]=true end
 
 function W.boundScroll(item)
     local source=W.scrollSources[item]
-    return source and source.bound
+    return boundOnly[item] or (source and source.bound)
 end
 
 W.sourceHints={}

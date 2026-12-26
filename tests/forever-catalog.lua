@@ -19,12 +19,38 @@ assert(W.byID[1294289].scroll==274491,"Centaur Hoofwarmers has an observed vendo
 assert(W.source(W.byID[17632]):find("Dala Fairmaw"))
 assert(W.source(W.byID[1251744]):find("Badlands Reagent Run II"))
 assert(W.source(W.byID[24266]):find("Zul'Gurub"))
+local nightfall=W.byID[23653]
+W.db.sources[nightfall.id]="Vendor"
+assert(W.source(nightfall):find("unconfirmed") and W.matchesSearch(nightfall,"lokhtos"),
+    "keep historical vendor names searchable without promising stock")
+for _,id in ipairs({23653,24365,27586,22727}) do
+    local r=W.byID[id]
+    local row=W.findSources(r,r.scroll)[1]
+    assert(W.boundScroll(r.scroll) and not row.points and not row.detail:find("Auction House"),r.name)
+end
+for _,id in ipairs({27589,27587,22759}) do
+    assert(not W.boundScroll(W.byID[id].scroll),"a Classic hint does not imply a bound recipe")
+end
+W.db.shops[nightfall.scroll]={name="Recorded seller",zone="Blackrock Depths"}
+assert(W.source(nightfall):find("Recorded seller"),"keep observed vendor evidence")
 local boots=W.byID[19435]
 assert(W.source(boots):find("Sacred Cloth"))
 W.db.sources[boots.id]="Profession trainer"
 assert(W.source(boots):find("Sacred Cloth") and W.source(boots):find("Meilosh"),
     "a cached trainer hint must not hide the quest and recovery instructions")
 assert(not W.byProduct[266144],"quest-only water must not enter the auction planner")
+local function potionTrainer(ns,trainer,quest,map)
+    local major=ns.byID[1231583]
+    ns.db.sources[major.id]="Check the Auction House"
+    assert(ns.source(major):find(trainer) and ns.source(major):find(quest),"show the trainer unlock")
+    for _,r in ipairs({major,ns.byID[4508]}) do
+        assert(ns.boundScroll(r.scroll),"quest and trainer recipes cannot be bought at auction")
+        local rows=ns.findSources(r,r.scroll)
+        assert(#rows==1 and rows[1].detail:find(trainer) and rows[1].map==map and ns.canWaypoint(rows[1]),
+            "only point to the character's faction trainer")
+    end
+end
+potionTrainer(W,"Odd Child","My First Real Potion",1436)
 local function banner(ns,ours,theirs,item)
     assert(ns.byID[ours] and not ns.byID[theirs],"wrong faction recipe")
     ns.db.job="Tailoring"
@@ -35,7 +61,9 @@ end
 banner(W,1263425,1229504,279973)
 CraftingWorkshopDB=nil
 function UnitFactionGroup() return "Horde" end
-banner(dofile("tests/client.lua"),1229504,1263425,279972)
+local horde=dofile("tests/client.lua")
+banner(horde,1229504,1263425,279972)
+potionTrainer(horde,"Apothecary Renferrel","Wild Eyes",1421)
 -- Character information may still be loading when addon files run.
 CraftingWorkshopDB={plan={[1229504]=2}}
 local loaded=false

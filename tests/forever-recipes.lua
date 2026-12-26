@@ -36,11 +36,11 @@ for _,invalid in ipairs({"3.0.0","2.16.0","2.14.1","2.15","2.15.","2.15.01","2.1
     W.preferRecipeSales()
     assert(ForeverRecipesDB==nil,"don't change an unknown schema")
 end
-for _,supported in ipairs({"2.13.0","2.14.0","2.15.0","2.15.1","2.15.2","2.15.12"}) do
+for _,supported in ipairs({"2.13.0","2.14.0","2.15.0","2.15.1","2.15.2","2.15.3","2.15.4","2.15.5","2.15.12"}) do
     version=supported
     assert(W.hasForeverRecipesBridge(),version)
 end
-version="2.15.3"
+version="2.15.6"
 assert(W.hasForeverRecipesBridge(),"installed companion version")
 W.preferRecipeSales()
 assert(ForeverRecipesDB.listDisplay.categories.right=="ahPrice","fresh install")
